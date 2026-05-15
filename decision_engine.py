@@ -35,6 +35,7 @@ class AnalysisResult(BaseModel):
     deduction_amount: float
     explanation: str
     insight: str
+    total_savings_so_far: Optional[float] = 0.0
 
 def mask_sensitive_data(text: str) -> str:
     # IBAN Maskeleme (TR ile başlayan 26 hane)

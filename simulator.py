@@ -103,7 +103,8 @@ def run_simulator():
             response = requests.post(API_URL, json=expense)
             if response.status_code == 200:
                 result = response.json()
-                logging.info(f"SUNUCU YANITI: Kesinti={result['deduction_amount']} TL (%{result['deduction_percentage']})")
+                total_savings = result.get('total_savings_so_far', 0)
+                logging.info(f"SUNUCU YANITI: Kesinti={result['deduction_amount']} TL (%{result['deduction_percentage']}) | TOPLAM BİRİKİM: {total_savings} TL")
             else:
                 logging.warning(f"Sunucu hatası: {response.status_code} - {response.text}")
         except requests.exceptions.ConnectionError:
