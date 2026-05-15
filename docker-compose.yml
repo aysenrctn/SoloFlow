@@ -27,15 +27,15 @@ services:
 
   # 3. Backend Uygulaması (FastAPI)
   backend:
-    build: .
+    build: ./backend
     container_name: soloflow-backend
     restart: always
     ports:
       - "8000:8000"
     volumes:
-      - .:/app # Kod değişikliklerini anında görmek için klasörü bağlarız
+      - ./backend:/app # Kod değişikliklerini anında görmek için klasörü bağlarız
     env_file:
-      - .env
+      - ./backend/.env
     environment:
       - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
       - CELERY_BROKER_URL=redis://redis:6379/0
@@ -46,14 +46,14 @@ services:
 
   # 4. Arka Plan İşçisi (Celery Worker)
   celery_worker:
-    build: .
+    build: ./backend
     container_name: soloflow-celery
     restart: always
     command: celery -A app.celery_worker.celery_app worker --loglevel=info
     volumes:
-      - .:/app
+      - ./backend:/app
     env_file:
-      - .env
+      - ./backend/.env
     environment:
       - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
       - CELERY_BROKER_URL=redis://redis:6379/0
