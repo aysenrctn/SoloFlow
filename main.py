@@ -1,4 +1,9 @@
 from fastapi import FastAPI
+from database import engine, Base
+import models
+
+# Uygulama başlarken veritabanı tablolarını oluştur
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SoloFlow API")
 
