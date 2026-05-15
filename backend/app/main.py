@@ -15,8 +15,23 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title="SoloFlow API")
 
 class UserCreate(BaseModel):
+    # Giriş bilgileri
     username: str
     password: str
+
+    # KYC: Yasal Kimlik
+    first_name: str
+    last_name: str
+    tc_no: str
+    birth_date: str  # YYYY-MM-DD formatında
+
+    # KYC: İletişim
+    phone_number: str
+    email: str
+
+    # Açık Bankacılık & SoloFlow
+    target_investment_iban: str
+    kvkk_approved: bool
 
 class SettingsUpdate(BaseModel):
     savings_percentage: float
@@ -26,14 +41,43 @@ class TransactionRequest(BaseModel):
     amount: float
     transaction_id: str
 
-@app.post("/api/register")
+@app.post("/api/register", summary="Yeni Kullanıcı Kayıt", tags=["Kimlik Doğrulama"])
 def register(user: UserCreate, db: Session = Depends(get_db)):
-    db_user = db.query(models.User).filter(models.User.username == user.username).first()
-    if db_user:
-        raise HTTPException(status_code=400, detail="Username already registered")
-    
+    # KVKK onayı zorunlu
+    if not user.kvkk_approved:
+        raise HTTPException(status_code=400, detail="KVKK onayı zorunludur.")
+
+    # TC No uzunluk kontrolü
+    if len(user.tc_no) != 11 or not user.tc_no.isdigit():
+        raise HTTPException(status_code=400, detail="Geçersiz T.C. Kimlik Numarası.")
+
+    # IBAN format kontrolü
+    if not user.target_investment_iban.startswith("TR") or len(user.target_investment_iban) != 26:
+        raise HTTPException(status_code=400, detail="Geçersiz IBAN formatı. TR ile başlayan 26 haneli IBAN giriniz.")
+
+    # Tekrarı kontrol
+    if db.query(models.User).filter(models.User.username == user.username).first():
+        raise HTTPException(status_code=400, detail="Bu kullanıcı adı zaten kayıtlı.")
+    if db.query(models.User).filter(models.User.tc_no == user.tc_no).first():
+        raise HTTPException(status_code=400, detail="Bu T.C. Kimlik Numarası zaten kayıtlı.")
+    if db.query(models.User).filter(models.User.email == user.email).first():
+        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kayıtlı.")
+    if db.query(models.User).filter(models.User.phone_number == user.phone_number).first():
+        raise HTTPException(status_code=400, detail="Bu telefon numarası zaten kayıtlı.")
+
     hashed_password = auth.get_password_hash(user.password)
-    new_user = models.User(username=user.username, hashed_password=hashed_password)
+    new_user = models.User(
+        username=user.username,
+        hashed_password=hashed_password,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        tc_no=user.tc_no,
+        birth_date=user.birth_date,
+        phone_number=user.phone_number,
+        email=user.email,
+        target_investment_iban=user.target_investment_iban,
+        kvkk_approved=user.kvkk_approved,
+    )
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
