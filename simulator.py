@@ -74,37 +74,72 @@ def run_simulator():
         logging.error("Veri seti boş, simülatör başlatılamadı.")
         return
 
+    # Auth: Register/Login
+    BASE_URL = "http://localhost:8000"
+    username = "testuser"
+    password = "testpassword123"
+    
+    try:
+        # Register
+        requests.post(f"{BASE_URL}/api/register", json={"username": username, "password": password})
+        # Login
+        login_resp = requests.post(f"{BASE_URL}/api/login", data={"username": username, "password": password})
+        login_resp.raise_for_status()
+        token = login_resp.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        logging.info("Kullanıcı girişi başarılı. Token alındı.")
+    except Exception as e:
+        logging.error(f"Kimlik doğrulama hatası: {e}")
+        return
+
+    # Ayarları (Yüzdelik) Belirle
     try:
         savings_percentage = float(input("Lütfen tüm harcamalarınız için uygulanacak birikim oranını giriniz (Örn: 10, 15.5 vb.): "))
     except ValueError:
         logging.warning("Geçersiz bir oran girdiniz, varsayılan olarak %10 uygulanacak.")
         savings_percentage = 10.0
 
-    logging.info(f"Simülasyon başladı. Her 5-10 saniyede bir harcama fırlatılacak. Seçilen birikim oranı: %{savings_percentage}")
+    try:
+        requests.put(f"{BASE_URL}/api/settings", json={"savings_percentage": savings_percentage}, headers=headers)
+        logging.info(f"Birikim oranı güncellendi: %{savings_percentage}")
+    except Exception as e:
+        logging.error(f"Ayarlar güncellenemedi: {e}")
+
+    logging.info(f"Simülasyon başladı. Her 5-10 saniyede bir harcama fırlatılacak.")
     
     while True:
-        # 5 ile 10 saniye arasında rastgele bekle
         sleep_time = random.randint(5, 10)
         time.sleep(sleep_time)
         
-        # Rastgele bir harcama seç
         expense = random.choice(expenses).copy()
+        transaction_id = f"TR{random.randint(10,99)}X-{random.randint(100,999)}"
+        amount = round(expense["amount"] * random.uniform(0.9, 1.2), 2)
         
-        # Dinamik ID ve Zaman Damgası Ekle
-        expense["transaction_id"] = f"TR{random.randint(10,99)}X-{random.randint(100,999)}"
-        expense["timestamp"] = datetime.now().isoformat()
-        
-        # Biraz rastgelelik katalım (örn: 120 TL yerine 125.5 TL falan da olabilir)
-        expense["amount"] = round(expense["amount"] * random.uniform(0.9, 1.2), 2)
-        expense["savings_percentage"] = savings_percentage
+        payload = {
+            "description": expense["description"],
+            "amount": amount,
+            "transaction_id": transaction_id
+        }
         
         try:
-            logging.info(f"YENİ HARCAMA: {expense['description']} - {expense['amount']} TL")
-            response = requests.post(API_URL, json=expense)
+            logging.info(f"YENİ HARCAMA: {expense['description']} - {amount} TL")
+            response = requests.post(f"{BASE_URL}/api/transactions", json=payload, headers=headers)
             if response.status_code == 200:
-                result = response.json()
-                total_savings = result.get('total_savings_so_far', 0)
-                logging.info(f"SUNUCU YANITI: Kesinti={result['deduction_amount']} TL (%{result['deduction_percentage']}) | TOPLAM BİRİKİM: {total_savings} TL")
+                task_id = response.json()["task_id"]
+                
+                # Polling for background task
+                while True:
+                    status_resp = requests.get(f"{BASE_URL}/api/transactions/status/{task_id}")
+                    if status_resp.status_code == 200:
+                        status_data = status_resp.json()
+                        if status_data["status"] == "Tamamlandı":
+                            res = status_data["result"]
+                            logging.info(f"SUNUCU YANITI: Kesinti={res['deduction_amount']} TL (%{res['deduction_percentage']}) | TOPLAM BİRİKİM: {res['total_savings_so_far']} TL")
+                            break
+                        elif status_data["status"] == "Hata":
+                            logging.error(f"Arka plan işlem hatası: {status_data['result']}")
+                            break
+                    time.sleep(0.5)
             else:
                 logging.warning(f"Sunucu hatası: {response.status_code} - {response.text}")
         except requests.exceptions.ConnectionError:

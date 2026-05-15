@@ -36,9 +36,32 @@ services:
       - .:/app # Kod değişikliklerini anında görmek için klasörü bağlarız
     env_file:
       - .env
+    environment:
+      - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
     depends_on:
       - postgres
       - redis
+
+  # 4. Arka Plan İşçisi (Celery Worker)
+  celery_worker:
+    build: .
+    container_name: soloflow-celery
+    restart: always
+    command: celery -A celery_worker.celery_app worker --loglevel=info
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+      - backend
 
 # Verilerin bilgisayar kapanıp açıldığında veya container durduğunda silinmemesi için kalıcı disk alanları
 volumes:
