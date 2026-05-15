@@ -7,7 +7,7 @@ import os
 import uuid
 from datetime import datetime
 from dotenv import load_dotenv
-import google.generativeai as genai
+from google import genai
 
 load_dotenv()
 
@@ -28,10 +28,7 @@ def generate_dataset_with_gemini():
             {"description": "Amazon Prime - 1234 5678 9012 3456 no'lu kart", "amount": 39.0}
         ]
 
-    genai.configure(api_key=api_key)
-    
-    # Modern Gemini modelini kullanıyoruz
-    model = genai.GenerativeModel('gemini-1.5-flash')
+    client = genai.Client(api_key=api_key)
     
     prompt = """
     Sen bir banka veri simülatörüsün. Bana 50 adet rastgele ama çok gerçekçi banka harcaması üret.
@@ -49,9 +46,10 @@ def generate_dataset_with_gemini():
     
     logging.info("Gemini API ile 50 adet dinamik ve gerçekçi veri seti oluşturuluyor. Lütfen bekleyin...")
     try:
-        response = model.generate_content(
-            prompt,
-            generation_config={"response_mime_type": "application/json"}
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt,
+            config=genai.types.GenerateContentConfig(response_mime_type="application/json")
         )
         data = json.loads(response.text)
         with open(DATASET_FILE, "w", encoding="utf-8") as f:

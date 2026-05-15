@@ -14,4 +14,4 @@ celery==5.3.6
 redis==5.0.1
 
 # Yapay Zeka (Gemini API)
-google-generativeai>=0.8.0
+google-genai>=0.3.0

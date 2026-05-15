@@ -5,14 +5,14 @@ import os
 import json
 import logging
 from dotenv import load_dotenv
-import google.generativeai as genai
+from google import genai
 
 load_dotenv()
 
 # Gemini Config
 api_key = os.getenv("GEMINI_API_KEY")
 if api_key and api_key != "buraya_api_anahtarinizi_yazin":
-    genai.configure(api_key=api_key)
+    client = genai.Client(api_key=api_key)
 
 class Transaction(BaseModel):
     transaction_id: Optional[str] = None
@@ -55,7 +55,6 @@ def analyze_transaction(transaction: Transaction) -> AnalysisResult:
     
     if api_key and api_key != "buraya_api_anahtarinizi_yazin":
         try:
-            model = genai.GenerativeModel('gemini-1.5-flash')
             prompt = f"""
             Rol: Sen profesyonel bir Finansal Analist ve AI Agent'sın.
             Görev: Sana gelen banka harcama açıklamasını analiz et. Bu harcamanın kategorisini (Market, Lüks, Eğlence, Fatura, Ulaşım vb.) belirle.
@@ -65,9 +64,10 @@ def analyze_transaction(transaction: Transaction) -> AnalysisResult:
             """
             
             # response_schema desteği güncel paketlerde var
-            response = model.generate_content(
-                prompt,
-                generation_config=genai.GenerationConfig(
+            response = client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt,
+                config=genai.types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=GeminiInsight
                 )
