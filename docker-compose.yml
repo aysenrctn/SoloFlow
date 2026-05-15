@@ -1,0 +1,46 @@
+
+
+services:
+  # 1. Veritabanı (PostgreSQL)
+  postgres:
+    image: postgres:15-alpine
+    container_name: soloflow-db
+    restart: always
+    environment:
+      POSTGRES_USER: soloflow_user
+      POSTGRES_PASSWORD: soloflow_password
+      POSTGRES_DB: soloflow_db
+    ports:
+      - "5432:5432" # Ekipteki herkes 5432 portu üzerinden DB'ye bağlanacak
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Arka Plan İşlemleri ve Kuyruk Yönetimi (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: soloflow-redis
+    restart: always
+    ports:
+      - "6379:6379" # Uygulamamız 6379 portundan kuyruğa iş gönderecek
+    volumes:
+      - redis_data:/data
+
+  # 3. Backend Uygulaması (FastAPI)
+  backend:
+    build: .
+    container_name: soloflow-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app # Kod değişikliklerini anında görmek için klasörü bağlarız
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+
+# Verilerin bilgisayar kapanıp açıldığında veya container durduğunda silinmemesi için kalıcı disk alanları
+volumes:
+  postgres_data:
+  redis_data:
