@@ -1,10 +1,10 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from database import engine, Base, get_db
-import models
-import auth
-from celery_worker import celery_app
+from .database import engine, Base, get_db
+from . import models
+from . import auth
+from .celery_worker import celery_app
 from celery.result import AsyncResult
 from pydantic import BaseModel
 from typing import Optional

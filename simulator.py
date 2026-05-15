@@ -14,7 +14,7 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
 API_URL = "http://localhost:8000/api/transactions"
-DATASET_FILE = "expenses_dataset.json"
+DATASET_FILE = "data/expenses_dataset.json"
 
 def generate_dataset_with_gemini():
     api_key = os.getenv("GEMINI_API_KEY")
