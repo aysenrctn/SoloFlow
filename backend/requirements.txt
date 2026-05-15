@@ -21,3 +21,6 @@ python-multipart==0.0.9
 
 # Yapay Zeka (Gemini API)
 google-genai>=0.3.0
+
+# Dış API İstekleri (Piyasa Verileri)
+httpx>=0.27.0
