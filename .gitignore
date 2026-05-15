@@ -26,3 +26,5 @@ venv.bak/
 
 # Docker
 .docker/
+
+chat_test.html

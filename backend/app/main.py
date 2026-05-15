@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from .database import engine, Base, get_db
 from . import models
@@ -8,11 +9,22 @@ from .celery_worker import celery_app
 from celery.result import AsyncResult
 from pydantic import BaseModel
 from typing import Optional
+from .chat_service import get_investment_advice
+import os
 
 # Tabloları oluştur
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SoloFlow API")
+
+# CORS ayarları - Tarayıcıdan erişim için gerekli
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # Geliştirme aşamasında her yerden erişime izin veriyoruz
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class UserCreate(BaseModel):
     username: str
@@ -25,6 +37,9 @@ class TransactionRequest(BaseModel):
     description: str
     amount: float
     transaction_id: str
+
+class ChatRequest(BaseModel):
+    message: str
 
 @app.post("/api/register")
 def register(user: UserCreate, db: Session = Depends(get_db)):
@@ -86,6 +101,15 @@ def get_task_status(task_id: str):
 def get_transactions(skip: int = 0, limit: int = 10, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
     transactions = db.query(models.Transaction).filter(models.Transaction.user_id == current_user.id).order_by(models.Transaction.id.desc()).offset(skip).limit(limit).all()
     return {"transactions": transactions}
+
+@app.post("/api/chat")
+def chat_with_assistant(req: ChatRequest, current_user: models.User = Depends(auth.get_current_user)):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="Gemini API key not configured")
+    
+    response_text = get_investment_advice(req.message, api_key)
+    return {"response": response_text}
 
 @app.get("/api/health")
 def health_check():

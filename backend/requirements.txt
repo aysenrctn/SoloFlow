@@ -21,3 +21,7 @@ python-multipart==0.0.9
 
 # Yapay Zeka (Gemini API)
 google-genai>=0.3.0
+
+# Piyasa Verileri ve Analiz
+yfinance>=0.2.54
+pandas==2.2.0
