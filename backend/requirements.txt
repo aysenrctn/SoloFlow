@@ -13,5 +13,11 @@ python-dotenv==1.0.1
 celery==5.3.6
 redis==5.0.1
 
+# Yetkilendirme (Auth)
+passlib==1.7.4
+bcrypt==3.2.2
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.9
+
 # Yapay Zeka (Gemini API)
-google-generativeai==0.3.2
+google-genai>=0.3.0
