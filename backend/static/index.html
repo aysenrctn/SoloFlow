@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>SoloFlow - Otonom Finans</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(226, 232, 240, 0.8); }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#006c49",
+                        "on-surface": "#0b1c30",
+                        "on-surface-variant": "#3c4a42",
+                        "background": "#f8f9ff",
+                        "surface": "#ffffff",
+                        "outline-variant": "#e2e8f0",
+                        "inverse-surface": "#213145",
+                        "error": "#ba1a1a",
+                        "secondary": "#565e74"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface">
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-md flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md space-y-6">
+            <h2 class="text-2xl font-bold text-center text-primary">SoloFlow'a Giriş Yap</h2>
+            <div class="space-y-4">
+                <input id="login-username" type="text" placeholder="Kullanıcı Adı" class="w-full px-4 py-3 rounded-xl border border-outline-variant focus:ring-primary focus:border-primary">
+                <input id="login-password" type="password" placeholder="Şifre" class="w-full px-4 py-3 rounded-xl border border-outline-variant focus:ring-primary focus:border-primary">
+                <button onclick="handleLogin()" class="w-full bg-primary text-white py-3 rounded-xl font-bold">Giriş Yap</button>
+            </div>
+            <p id="login-error" class="text-error text-center text-sm hidden"></p>
+        </div>
+    </div>
+
+    <main class="flex flex-col min-h-screen">
+        <!-- Top Navigation Bar -->
+        <header class="w-full top-0 sticky z-40 bg-white shadow-sm border-b border-outline-variant px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <div class="relative hidden sm:block">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                    <input class="bg-[#f0f4f8] border-none rounded-full pl-10 pr-4 py-2 w-64 text-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Varlık veya işlem ara..." type="text"/>
+                </div>
+                <div class="hidden lg:flex gap-8">
+                    <a class="text-primary font-semibold border-b-2 border-primary pb-1" href="#">Piyasalar</a>
+                    <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Varlıklar</a>
+                    <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Birikim</a>
+                    <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Geçmiş</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <button class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <span class="material-symbols-outlined">notifications</span>
+                </button>
+                <div class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded-lg">
+                    <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+                    <span id="user-name-display" class="hidden sm:inline font-semibold">Yükleniyor...</span>
+                </div>
+                <button onclick="logout()" class="p-2 rounded-full hover:bg-red-50 text-error">
+                    <span class="material-symbols-outlined">logout</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-8 space-y-10 flex-1">
+            <!-- Market Overview -->
+            <section>
+                <div class="flex justify-between items-end mb-4">
+                    <h2 class="text-xl font-bold text-on-surface">Piyasa Özeti</h2>
+                    <a class="text-primary text-sm font-semibold hover:underline" href="#">Tümünü Gör</a>
+                </div>
+                <div id="market-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dinamik -->
+                </div>
+            </section>
+
+            <!-- Savings Jar Highlight -->
+            <section class="space-y-6">
+                <div class="bg-white rounded-[2.5rem] border border-outline-variant shadow-sm overflow-hidden relative">
+                    <div class="absolute top-0 right-0 p-8">
+                        <div class="bg-[#e6f3ef] text-primary px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">verified</span>
+                            Otonom Birikim Aktif
+                        </div>
+                    </div>
+                    <div class="flex flex-col lg:flex-row items-center p-12 gap-12">
+                        <div class="w-full lg:w-1/2 flex justify-center relative">
+                            <div class="absolute inset-0 bg-primary opacity-5 blur-[100px] rounded-full"></div>
+                            <img alt="Jar" class="max-w-[380px] w-full drop-shadow-2xl relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVi4bZeTvW4H5kLw7Q5o8YEcmChpoeNcUAkqwaSWIVe88Tsvr8qznzY7FW8ceTBZy7e5n0S7ft9A8TXsaaL2RllDlTyzrtjjBM-GwiFarMqFOLLv_07Sqz02dSoqEDvNIznvFojGiVfN1xgGVUw4xIbpLQ3M_HqwqdeVG8l4uY3zoJ_RAonmZdD2NtRVIgee-G2apQNA4zUlit7rz1EHdI-JjPclwqyyYEKKzjuEXFHfqfg-uJ3QjF_Mm0TtUu9P0LZ91QQTwVHp4"/>
+                        </div>
+                        <div class="w-full lg:w-1/2 space-y-8">
+                            <div class="space-y-4">
+                                <span class="text-primary tracking-widest uppercase font-bold text-sm">Tasarruf Kavanozu</span>
+                                <h3 id="total-savings-display" class="text-6xl font-black text-on-surface">0.00 TL</h3>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex items-center gap-1 text-primary font-bold">
+                                        <span class="material-symbols-outlined">trending_up</span>
+                                        <span id="monthly-saved-display">+0 TL (Bu ay)</span>
+                                    </div>
+                                    <div class="h-4 w-[1px] bg-gray-300"></div>
+                                    <div id="target-display" class="text-on-surface-variant">Hedef: 0 TL</div>
+                                </div>
+                            </div>
+                            <p class="text-on-surface-variant text-lg leading-relaxed">
+                                Harcamalarınızdaki küsuratlarla otonom birikim yapmaya devam ediyorsunuz. Mevcut hızınızla hedefinize ulaşıyorsunuz.
+                            </p>
+                            <div class="flex gap-4">
+                                <button class="bg-primary text-white px-8 py-4 rounded-full font-bold shadow-lg shadow-primary/20 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                                    Yönet ve Çek
+                                </button>
+                                <button class="bg-[#e5eeff] text-on-surface px-8 py-4 rounded-full font-bold">
+                                    Hedef Ayarları
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom Bars -->
+                    <div class="border-t border-outline-variant bg-[#fcfdfe] px-12 py-6 grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="flex items-center gap-6">
+                            <div class="p-3 bg-primary/10 rounded-xl">
+                                <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">YIL SONU TAHMİNİ</h4>
+                                    <span class="font-bold text-primary">78.450 TL</span>
+                                </div>
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-primary w-[68%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="p-3 bg-secondary/10 rounded-xl">
+                                <span class="material-symbols-outlined text-secondary">waves</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">Aktarım Havuzu</h4>
+                                    <span id="pool-display" class="font-bold text-on-surface">0 / 100 TL</span>
+                                </div>
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div id="pool-bar" class="h-full bg-secondary" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Portfolio Section (Dark) -->
+            <section>
+                <div class="bg-[#111827] text-white rounded-[2.5rem] p-12 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary opacity-20 rounded-full blur-[80px]"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-10">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-1">Yatırım Portföyüm</h2>
+                                <p class="text-gray-400 text-sm">Toplam 4 aktif varlık</p>
+                            </div>
+                            <div class="flex gap-8 items-center">
+                                <div class="text-right">
+                                    <div class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">NET KAR/ZARAR</div>
+                                    <div class="text-primary-fixed text-2xl font-black text-[#6ffbbe] flex items-center gap-1">
+                                        <span class="material-symbols-outlined">trending_up</span>+12.450,20 TL
+                                    </div>
+                                </div>
+                                <button class="bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-colors">
+                                    <span class="material-symbols-outlined">expand_content</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                            <div class="lg:col-span-2 bg-white/5 border border-white/10 rounded-3xl p-8">
+                                <div class="flex justify-between items-end mb-8">
+                                    <div>
+                                        <div class="text-gray-400 text-sm mb-2">Toplam Portföy Değeri</div>
+                                        <div class="text-5xl font-black">184.230,75 TL</div>
+                                    </div>
+                                    <div class="flex gap-1 items-end h-24">
+                                        <div class="w-4 bg-primary/20 rounded-t-sm h-[30%]"></div>
+                                        <div class="w-4 bg-primary/30 rounded-t-sm h-[45%]"></div>
+                                        <div class="w-4 bg-primary/40 rounded-t-sm h-[35%]"></div>
+                                        <div class="w-4 bg-primary/50 rounded-t-sm h-[60%]"></div>
+                                        <div class="w-4 bg-primary/60 rounded-t-sm h-[80%]"></div>
+                                        <div class="w-4 bg-primary/70 rounded-t-sm h-[70%]"></div>
+                                        <div class="w-4 bg-primary rounded-t-sm h-[100%]"></div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-4 gap-4 pt-8 border-t border-white/10">
+                                    <div><div class="text-xs text-gray-500 mb-1">Hisse Senedi</div><div class="font-bold">45%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Emtia</div><div class="font-bold">30%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Kripto</div><div class="font-bold">15%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Nakit</div><div class="font-bold">10%</div></div>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-primary"></div><span class="text-sm font-bold">Altın Fonu</span></div>
+                                    <span class="font-bold text-[#6ffbbe]">+8.4%</span>
+                                </div>
+                                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-blue-400"></div><span class="text-sm font-bold">S&P 500 ETF</span></div>
+                                    <span class="font-bold text-[#6ffbbe]">+12.2%</span>
+                                </div>
+                                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-orange-400"></div><span class="text-sm font-bold">Bitcoin</span></div>
+                                    <span class="font-bold text-red-400">-2.1%</span>
+                                </div>
+                                <button class="w-full py-3 border border-white/10 rounded-xl hover:bg-white/5 transition-all text-xs font-bold uppercase tracking-widest">Varlık Detaylarını Gör</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions & History -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 space-y-6">
+                    <h3 class="text-xl font-bold">Harcama & Birikim</h3>
+                    <div id="transaction-list" class="space-y-4">
+                        <!-- Dinamik -->
+                    </div>
+                </div>
+                <div class="lg:col-span-7 bg-white p-8 rounded-[2rem] border border-outline-variant shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-bold">Yatırım Geçmişi</h3>
+                        <div class="flex gap-4">
+                            <button class="material-symbols-outlined text-gray-400">download</button>
+                            <button class="material-symbols-outlined text-gray-400">filter_list</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left">
+                            <thead class="text-xs text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                                <tr>
+                                    <th class="pb-4">VARLIK</th>
+                                    <th class="pb-4">MIKTAR</th>
+                                    <th class="pb-4">TARIH</th>
+                                    <th class="pb-4 text-right">DURUM</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transfer-list" class="divide-y divide-gray-50 text-sm">
+                                <!-- Dinamik -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="mt-8 pt-6 border-t border-gray-100 text-primary font-bold text-center w-full">Tüm Yatırım Geçmişini Görüntüle</button>
+                </div>
+            </section>
+        </div>
+
+        <footer class="w-full mt-auto bg-white border-t border-outline-variant py-8 px-8 flex justify-between items-center text-xs text-gray-400">
+            <div>© 2026 SoloFlow Intelligence. Tüm hakları saklıdır.</div>
+            <div class="flex gap-6">
+                <a href="#">Gizlilik Politikası</a>
+                <a href="#">Kullanım Şartları</a>
+                <a href="#">Destek</a>
+                <a href="#">Güvenlik</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Chat UI -->
+    <div id="chat-window" class="fixed bottom-24 right-8 w-96 bg-white rounded-3xl shadow-2xl border border-outline-variant flex flex-col overflow-hidden z-50 hidden">
+        <div class="bg-primary p-4 text-white flex justify-between items-center">
+            <div class="flex items-center gap-2"><span class="material-symbols-outlined">smart_toy</span><span class="font-bold">SoloFlow Analist</span></div>
+            <button onclick="toggleChat()" class="material-symbols-outlined">close</button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto h-96 bg-gray-50"></div>
+        <div class="p-4 border-t flex gap-2">
+            <input id="chat-input" type="text" placeholder="Bir şey sor..." class="flex-1 bg-gray-100 border-none rounded-xl px-4 py-2 text-sm focus:ring-1 focus:ring-primary" onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()" class="bg-primary text-white p-2 rounded-xl"><span class="material-symbols-outlined">send</span></button>
+        </div>
+    </div>
+
+    <!-- AI Button -->
+    <div class="fixed bottom-8 right-8 z-50">
+        <button onclick="toggleChat()" class="w-16 h-16 bg-[#006c49] text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-3xl">smart_toy</span>
+        </button>
+    </div>
+
+    <script>
+        let TOKEN = localStorage.getItem("access_token");
+
+        function checkAuth() {
+            if (!TOKEN) document.getElementById("login-overlay").classList.remove("hidden");
+            else {
+                document.getElementById("login-overlay").classList.add("hidden");
+                initDashboard();
+            }
+        }
+
+        async function handleLogin() {
+            const u = document.getElementById("login-username").value;
+            const p = document.getElementById("login-password").value;
+            const formData = new FormData();
+            formData.append("username", u); formData.append("password", p);
+            const resp = await fetch("/api/login", { method: "POST", body: formData });
+            const data = await resp.json();
+            if (resp.ok) { localStorage.setItem("access_token", data.access_token); TOKEN = data.access_token; checkAuth(); }
+            else { const err = document.getElementById("login-error"); err.innerText = data.detail; err.classList.remove("hidden"); }
+        }
+
+        function logout() { localStorage.removeItem("access_token"); location.reload(); }
+
+        function initDashboard() { fetchSummary(); fetchMarket(); fetchSavings(); fetchTransactions(); fetchTransfers(); }
+
+        async function apiFetch(url, options = {}) {
+            options.headers = { ...options.headers, "Authorization": `Bearer ${TOKEN}` };
+            const resp = await fetch(url, options);
+            if (resp.status === 401) logout();
+            return resp.json();
+        }
+
+        async function fetchSummary() {
+            const data = await apiFetch("/api/summary");
+            if (data.user) {
+                document.getElementById("user-name-display").innerText = data.user.full_name;
+                document.getElementById("monthly-saved-display").innerText = `+${data.this_month.total_saved.toLocaleString('tr-TR')} TL (Bu ay)`;
+            }
+        }
+
+        async function fetchMarket() {
+            const data = await apiFetch("/api/market");
+            const container = document.getElementById("market-cards");
+            container.innerHTML = data.rates.map(r => {
+                let visual = "";
+                if (r.code === "USD") visual = `<div class="flex items-end gap-1 h-8 mt-4"><div class="w-full bg-primary/20 h-[40%]"></div><div class="w-full bg-primary/40 h-[60%]"></div><div class="w-full bg-primary/60 h-[80%]"></div><div class="w-full bg-primary h-[100%]"></div></div>`;
+                else if (r.code === "EUR") visual = `<div class="h-8 mt-4"><svg class="w-full h-full text-red-400" preserveAspectRatio="none" viewBox="0 0 100 20"><path d="M0,15 L20,10 L40,18 L60,8 L80,12 L100,16" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>`;
+                else if (r.code === "XAU") visual = `<div class="mt-4"><div class="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-primary" style="width: 75%"></div></div><div class="text-[10px] text-primary font-bold mt-1">+1.25%</div></div>`;
+                else visual = `<div class="text-[10px] text-primary font-bold mt-4 flex items-center gap-1"><span class="material-symbols-outlined text-xs">rocket_launch</span> Bugünün En Yükseği</div>`;
+                
+                return `<div class="bg-white p-6 rounded-3xl border border-outline-variant shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div><div class="text-xs text-gray-400 font-bold">${r.code} / TRY</div><div class="text-2xl font-black mt-1">${r.selling}</div></div>
+                        <div class="text-[10px] font-bold ${r.change >= 0 ? 'text-primary bg-primary/10' : 'text-red-500 bg-red-50'} px-2 py-0.5 rounded-full">${r.change}%</div>
+                    </div>
+                    ${visual}
+                </div>`;
+            }).join('');
+        }
+
+        async function fetchSavings() {
+            const data = await apiFetch("/api/savings");
+            document.getElementById("total-savings-display").innerText = `${data.total_savings.toLocaleString('tr-TR')} TL`;
+            document.getElementById("target-display").innerText = `Hedef: ${data.savings_threshold.toLocaleString('tr-TR')} TL`;
+            const poolValue = data.total_savings % 100;
+            document.getElementById("pool-display").innerText = `${poolValue.toFixed(2)} / 100 TL`;
+            document.getElementById("pool-bar").style.width = `${poolValue}%`;
+        }
+
+        async function fetchTransactions() {
+            const data = await apiFetch("/api/transactions");
+            const container = document.getElementById("transaction-list");
+            container.innerHTML = data.transactions.map(t => `
+                <div class="bg-white p-4 rounded-2xl border border-outline-variant shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined text-gray-400">receipt_long</span></div>
+                        <div class="flex-1"><div class="text-sm font-bold">${t.description}</div><div class="text-[10px] text-gray-400">Bugün, 09:45</div></div>
+                        <div class="text-right font-black">-${t.amount} TL</div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t flex justify-between items-center text-[10px] font-bold text-primary">
+                        <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">add_circle</span> Otonom Yuvarlama</div>
+                        <div>+${t.deduction_amount} TL</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        async function fetchTransfers() {
+            const data = await apiFetch("/api/transfers");
+            const container = document.getElementById("transfer-list");
+            container.innerHTML = data.transfers.map(t => `
+                <tr>
+                    <td class="py-4"><div class="flex items-center gap-3"><div class="w-1.5 h-8 bg-primary rounded-full"></div><div><div class="font-bold">Yatırım Fonu</div><div class="text-[10px] text-gray-400">Emtia</div></div></div></td>
+                    <td class="py-4 font-bold">${t.amount} TL</td>
+                    <td class="py-4 text-gray-400">${new Date(t.timestamp).toLocaleDateString('tr-TR')}</td>
+                    <td class="py-4 text-right"><span class="bg-primary/10 text-primary px-3 py-1 rounded-lg font-bold text-[10px]">TAMAMLANDI</span></td>
+                </tr>`).join('');
+        }
+
+        function toggleChat() { document.getElementById("chat-window").classList.toggle("hidden"); }
+        async function sendMessage() {
+            const input = document.getElementById("chat-input"); const msg = input.value.trim(); if(!msg) return;
+            const container = document.getElementById("chat-messages"); container.innerHTML += `<div class="bg-primary/10 p-3 rounded-2xl text-sm text-right ml-12 mb-4">${msg}</div>`;
+            input.value = ""; container.scrollTop = container.scrollHeight;
+            const data = await apiFetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) });
+            container.innerHTML += `<div class="bg-white p-3 rounded-2xl border text-sm mr-12 mb-4">${data.response}</div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>

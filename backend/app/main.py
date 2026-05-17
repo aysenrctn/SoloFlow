@@ -9,13 +9,27 @@ from .celery_worker import celery_app
 from celery.result import AsyncResult
 from pydantic import BaseModel
 from typing import Optional
+from .chat_service import get_investment_advice
+from fastapi.staticfiles import StaticFiles
 import datetime
 import httpx
+import os
 
 # Tabloları oluştur
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SoloFlow API")
+
+# Statik dosyaları sun (Frontend)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/")
+def read_root():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/static/index.html")
+
+class ChatRequest(BaseModel):
+    message: str
 
 class UserCreate(BaseModel):
     # Giriş bilgileri
@@ -142,6 +156,15 @@ def get_task_status(task_id: str):
 def get_transactions(skip: int = 0, limit: int = 10, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
     transactions = db.query(models.Transaction).filter(models.Transaction.user_id == current_user.id).order_by(models.Transaction.id.desc()).offset(skip).limit(limit).all()
     return {"transactions": transactions}
+
+@app.post("/api/chat", summary="Yatırım Danışmanı Chatbot", tags=["Chatbot"])
+def chat_with_assistant(req: ChatRequest, current_user: models.User = Depends(auth.get_current_user)):
+    """Nazlı'nın geliştirdiği AI Chatbot: Canlı piyasa verisiyle kişiselleştirilmiş yatırım analizi."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="Gemini API anahtarı yapılandırılmamış.")
+    response_text = get_investment_advice(req.message, api_key)
+    return {"response": response_text}
 
 @app.get("/api/health")
 def health_check():
