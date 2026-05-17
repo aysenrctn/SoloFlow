@@ -58,6 +58,13 @@ class TransactionRequest(BaseModel):
     amount: float
     transaction_id: str
 
+class ProfileUpdate(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    phone_number: Optional[str] = None
+    email: Optional[str] = None
+    target_investment_iban: Optional[str] = None
+
 @app.post("/api/register", summary="Yeni Kullanıcı Kayıt", tags=["Kimlik Doğrulama"])
 def register(user: UserCreate, db: Session = Depends(get_db)):
     # KVKK onayı zorunlu
@@ -290,3 +297,44 @@ async def get_market_data():
             return {"source": "live", "rates": filtered}
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Piyasa verisi alınamadı: {e}")
+
+# --- Profil Bilgileri ---
+@app.get("/api/profile", summary="Kullanıcı Profil Bilgileri", tags=["Profil"])
+def get_profile(current_user: models.User = Depends(auth.get_current_user)):
+    return {
+        "username": current_user.username,
+        "first_name": current_user.first_name,
+        "last_name": current_user.last_name,
+        "tc_no": current_user.tc_no,
+        "birth_date": current_user.birth_date,
+        "phone_number": current_user.phone_number,
+        "email": current_user.email,
+        "target_investment_iban": current_user.target_investment_iban,
+        "savings_percentage": current_user.savings_percentage,
+        "savings_threshold": current_user.savings_threshold,
+    }
+
+@app.put("/api/profile", summary="Kullanıcı Profil Bilgilerini Güncelle", tags=["Profil"])
+def update_profile(
+    profile_data: ProfileUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    if profile_data.first_name is not None:
+        current_user.first_name = profile_data.first_name
+    if profile_data.last_name is not None:
+        current_user.last_name = profile_data.last_name
+    if profile_data.phone_number is not None:
+        current_user.phone_number = profile_data.phone_number
+    if profile_data.email is not None:
+        current_user.email = profile_data.email
+    if profile_data.target_investment_iban is not None:
+        iban = profile_data.target_investment_iban.strip().replace(" ", "")
+        if iban:
+            if not iban.startswith("TR") or len(iban) != 26:
+                raise HTTPException(status_code=400, detail="Geçersiz IBAN formatı. TR ile başlayan 26 haneli IBAN giriniz.")
+            current_user.target_investment_iban = iban
+
+    db.commit()
+    db.refresh(current_user)
+    return {"status": "success", "message": "Profil bilgileri güncellendi."}
