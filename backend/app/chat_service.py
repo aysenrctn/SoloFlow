@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+# pyrefly: ignore [missing-import]
 import yfinance as yf
 from google import genai
 from google.genai import types

@@ -22,6 +22,9 @@ python-multipart==0.0.9
 # Yapay Zeka (Gemini API)
 google-genai>=0.3.0
 
-# Piyasa Verileri ve Analiz
+# Dış API İstekleri (Piyasa Verileri)
+httpx>=0.27.0
+
+# Chatbot - Piyasa Verisi ve Analiz (Nazlı)
 yfinance>=0.2.54
 pandas==2.2.0
