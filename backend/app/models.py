@@ -27,7 +27,7 @@ class User(Base):
     kvkk_approved = Column(Boolean, default=False, nullable=False)
 
     # --- Finansal Ayarlar ---
-    savings_percentage = Column(Float, default=10.0)
+    savings_percentage = Column(Float, default=1.0)
     total_savings = Column(Float, default=0.0)
     savings_threshold = Column(Float, default=100.0)
 

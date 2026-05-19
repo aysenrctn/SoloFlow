@@ -8,6 +8,7 @@ __pycache__/
 *.so
 
 # Sanal Ortam (Virtual Environment)
+.venv/
 venv/
 env/
 ENV/
