@@ -15,21 +15,34 @@
 
 ---
 
-## 💡 Asansör Konuşması (Elevator Pitch)
+## Proje Hakkında
 SoloFlow, geleneksel gelir-gider takibi yapamayan veya bütçe disiplini sağlamakta zorlanan kullanıcılar için geliştirilmiş otonom bir yapay zeka asistanı ve mikro-yatırım platformudur. Günlük harcamalarınızdan akıllı analizlerle mikro kesintiler yaparak bunları sizin adınıza otonom olarak yönetir ve finansal farkındalığı artırarak birikimlerinizi doğrudan yatırıma dönüştürür. SoloFlow ile yatırımlarınız siz harcadıkça büyür, finansal kararlarınız yapay zekanın analitik gücüyle şekillenir.
 
 ---
 
-## 🔥 Temel Özellikler (Wow Faktörleri)
-
-*   ⚡ **Gerçek Zamanlı Veri Akışı (WebSocket):** Sayfa yenileme ihtiyacını tamamen ortadan kaldıran WebSocket veri hattı sayesinde simüle edilen harcamalar, kesintiler ve cüzdandaki birikim artışları arayüze anlık olarak yansıtılır. Count-up animasyonları ile portföy gelişimini canlı izleyebilirsiniz.
-*   🍯 **Akıllı 'Kavanoz' Mimarisi:** İşlem komisyonlarını ve işlem başına maliyetleri sıfırlamak amacıyla harcamalardan kesilen mikro tutarlar (1-2 TL) önce güvenli bir havuzda biriktirilir. Havuz bakiyesi, kullanıcının belirlediği eşik değerine (varsayılan 100 TL) ulaştığı anda otonom olarak tek kalemde gerçek bir yatırım emrine (Hisse/Altın/Kripto) dönüştürülür.
-*   🤖 **Özgün Agentic (Ajan) Mimarisi:** Hazır, hantal ve yavaş çalışan LLM framework'leri yerine sıfırdan tasarladığımız **Two-Step LLM** karar mekanizması devrededir. Sistem, `yfinance` aracılığıyla canlı piyasa verilerini ve anlık döviz kurlarını analiz ederek kur riski ve enflasyon etkisini hesaba katan rasyonel yatırım kararları üretir.
-*   📉 **Maliyet Optimizasyonu (Smart Caching):** Gemini API üzerindeki 429 (Resource Exhausted) limit aşımlarını engellemek amacıyla **izleyici duyarlı (Connection Listener)** ve **önbellekli (Memoization Caching)** bir mekanizma kurulmuştur. Aktif kullanıcı bağlantısı yokken simülasyon askıya alınır ve aynı harcama kalıpları için tekrarlı API istekleri önbellekten karşılanır.
+## Demo Videosu
+[Projenin demo videosunu izlemek için tıklayınız (Link yakında eklenecektir)](#)
 
 ---
 
-## 🛠 Mimari ve Teknoloji Yığını (Tech Stack)
+## Nasıl Çalışır? (Örnek Senaryo)
+1. **Harcama:** Kullanıcı dışarıda 150 TL'ye bir kahve içer.
+2. **Mikro Kesinti:** SoloFlow arka planda bunu algılar ve kullanıcının belirlediği yüzdelik doğrultusunda yüzdeliğe göre harcamayı hesaplayıp 'Kavanoz'a atar.
+3. **Anlık Yansıma:** WebSocket ile portföy anında büyür ve kullanıcıya motivasyon sağlar.
+4. **Otonom Yatırım:** Kavanoz kullanıcının belirlediği hedefe (Örn: 100 TL veya değiştirilen eşik değerine) ulaştığı an, para yatırım hesabına aktarılır.
+
+---
+
+## Temel Özellikler
+
+*   **Gerçek Zamanlı Veri Akışı (WebSocket):** Sayfa yenileme ihtiyacını tamamen ortadan kaldıran WebSocket veri hattı sayesinde simüle edilen harcamalar, kesintiler ve cüzdandaki birikim artışları arayüze anlık olarak yansıtılır. Count-up animasyonları ile portföy gelişimini canlı izleyebilirsiniz.
+*   **Akıllı 'Kavanoz' Mimarisi:** İşlem komisyonlarını ve işlem başına maliyetleri sıfırlamak amacıyla harcamalardan kesilen mikro tutarlar (4-8 lira) önce güvenli bir havuzda biriktirilir. Havuz bakiyesi, kullanıcının belirlediği eşik değerine (varsayılan 100 TL) ulaştığı anda otonom olarak tek kalemde gerçek bir yatırım emrine (Hisse/Altın/Kripto) dönüştürülür.
+*   **Özgün Agentic (Ajan) Mimarisi:** Hazır, hantal ve yavaş çalışan LLM framework'leri yerine sıfırdan tasarladığımız **Two-Step LLM** karar mekanizması devrededir. Sistem, `yfinance` aracılığıyla canlı piyasa verilerini ve anlık döviz kurlarını analiz ederek kur riski ve enflasyon etkisini hesaba katan rasyonel yatırım kararları üretir.
+*   **Maliyet Optimizasyonu (Smart Caching):** Gemini API üzerindeki 429 (Resource Exhausted) limit aşımlarını engellemek amacıyla **izleyici duyarlı (Connection Listener)** ve **önbellekli (Memoization Caching)** bir mekanizma kurulmuştur. Aktif kullanıcı bağlantısı yokken simülasyon askıya alınır ve aynı harcama kalıpları için tekrarlı API istekleri önbellekten karşılanır.
+
+---
+
+## Mimari ve Teknoloji Yığını (Tech Stack)
 
 ### Frontend
 *   **HTML5, Vanilla JS & Tailwind CSS:** Hızlı sayfa yükleme süreleri, hafif DOM yapısı ve esnek, gecikmesiz animasyonlar için React gibi hantal kütüphaneler yerine saf JavaScript state yönetimi ve Tailwind CSS tercih edilmiştir.
@@ -48,9 +61,14 @@ SoloFlow, geleneksel gelir-gider takibi yapamayan veya bütçe disiplini sağlam
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## Gelecek Vizyonu
+Açık Bankacılık (Open Banking) standartları (PSD2) entegrasyonu ile projenin gelecekteki aşamasında kullanıcıların gerçek kredi kartı ve hesap hareketleri anlık olarak dinlenecektir. Banka API'leri üzerinden gelen harcamalar asenkron olarak analiz edilerek, kullanıcının vadesiz mevduat hesabından otonom şekilde yatırım hesabına otomatik para aktarma (virman) talimatları tetiklenecektir.
 
-Jürinin sistemi yerel makinesinde çalıştırması için aşağıdaki 3 basit adımı uygulaması yeterlidir:
+---
+
+## Kurulum ve Çalıştırma
+
+Sistemi yerel makinede çalıştırmak için şu 3 basit adımı uygulamak yeterlidir:
 
 ### 1. Projeyi Klonlayın ve Klasöre Geçin
 ```bash
