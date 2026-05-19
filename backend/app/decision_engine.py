@@ -14,6 +14,9 @@ api_key = os.getenv("GEMINI_API_KEY")
 if api_key and api_key != "buraya_api_anahtarinizi_yazin":
     client = genai.Client(api_key=api_key)
 
+# Caching dictionary to prevent redundant Gemini API calls
+api_cache = {}
+
 class Transaction(BaseModel):
     transaction_id: Optional[str] = None
     timestamp: Optional[str] = None
@@ -54,7 +57,11 @@ def analyze_transaction(transaction: Transaction) -> AnalysisResult:
     category = "Bilinmiyor"
     insight = "Gemini API bağlantısı kurulamadı veya anahtar eksik."
     
-    if api_key and api_key != "buraya_api_anahtarinizi_yazin":
+    cache_key = transaction.description
+    if cache_key in api_cache:
+        category, insight = api_cache[cache_key]
+        logging.info(f"[Cache Hit] '{cache_key}' için önbellekteki veri kullanıldı.")
+    elif api_key and api_key != "buraya_api_anahtarinizi_yazin":
         try:
             prompt = f"""
             Rol: Sen profesyonel bir Finansal Analist ve AI Agent'sın.
@@ -76,6 +83,9 @@ def analyze_transaction(transaction: Transaction) -> AnalysisResult:
             data = json.loads(response.text)
             category = data.get("category", "Bilinmiyor")
             insight = data.get("insight", "İçgörü oluşturulamadı.")
+            
+            # Save to cache
+            api_cache[cache_key] = (category, insight)
         except Exception as e:
             logging.error(f"Gemini API Hatası: {e}")
             insight = f"Analiz sırasında hata oluştu: {e}"

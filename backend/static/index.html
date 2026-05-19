@@ -984,21 +984,32 @@
             const dayOfMonth = now.getDate();
             const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
             
-            // Günlük ortalama tasarruf hızı (sıfıra bölünmeyi önle)
-            const dailyRate = monthlySaved / (dayOfMonth || 1);
+            // Aylık baz birikim beklentisi (1% birikim oranı için aylık ortalama 150 TL birikim varsayılır)
+            const baseMonthlySavings = (savingsPercentage || 1.0) * 150;
             
-            // Eğer kullanıcı yeni kayıt olduysa ve henüz sıfır ise, varsayılan 15.000 TL harcama üzerinden
-            // belirlediği birikim oranı (varsayılan %1) ile temel bir hız tahmini yapar
-            const baseMonthlySavings = (savingsPercentage || 1.0) * 150; // 1% -> 150 TL/aylık birikim
-            const estimatedDailyRate = dailyRate > 0 ? dailyRate : (baseMonthlySavings / daysInMonth);
+            // Mevcut ayın gerçekleşen birikim hızı üzerinden aylık tahmin
+            const actualMonthlySavingsRate = (monthlySaved / (dayOfMonth || 1)) * daysInMonth;
+            
+            // Kararlılık için ağırlıklı ortalama (Bayesian Shrinkage): 
+            // Ayın başında gerçekleşen verilere az güvenilir (tahmin dalgalanmasın diye), 
+            // Ay ilerledikçe gerçekleşen verinin ağırlığı maksimum %25'e kadar artar.
+            const actualWeight = (dayOfMonth / daysInMonth) * 0.25; 
+            const blendedMonthlySavings = ((1 - actualWeight) * baseMonthlySavings) + (actualWeight * actualMonthlySavingsRate);
             
             // Yılın kalan gün sayısı
             const endOfYear = new Date(now.getFullYear(), 11, 31);
             const diffTime = Math.abs(endOfYear - now);
             const remainingDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
             
-            // Yıl sonu projeksiyonu
-            const projectedSavings = Math.round(monthlySaved + (estimatedDailyRate * remainingDays));
+            // Yılın kalan ayları (tam aylar)
+            const remainingMonths = 11 - now.getMonth();
+            const remainingDaysInCurrentMonth = daysInMonth - dayOfMonth;
+            
+            // Yıl sonu projeksiyonu:
+            // Gerçekleşen Birikim + Mevcut Ayın Kalan Günleri İçin Projeksiyon + Kalan Ayların Projeksiyonu
+            const currentMonthRemainingProj = (blendedMonthlySavings / daysInMonth) * remainingDaysInCurrentMonth;
+            const futureMonthsProj = blendedMonthlySavings * remainingMonths;
+            const projectedSavings = Math.round(monthlySaved + currentMonthRemainingProj + futureMonthsProj);
             
             // Mantıklı bir yıllık hedef (temel birikimin 12 katının 1.5 katı)
             const annualTarget = Math.max(2000, Math.round(baseMonthlySavings * 12 * 1.5));
@@ -1400,9 +1411,10 @@
             const data = await apiFetch("/api/savings");
             document.getElementById("total-savings-display").innerText = `${data.total_savings.toLocaleString('tr-TR')} TL`;
             document.getElementById("target-display").innerText = `Hedef: ${data.savings_threshold.toLocaleString('tr-TR')} TL`;
-            const poolValue = data.total_savings % 100;
-            document.getElementById("pool-display").innerText = `${poolValue.toFixed(2)} / 100 TL`;
-            document.getElementById("pool-bar").style.width = `${poolValue}%`;
+            const threshold = data.savings_threshold || 100;
+            const poolValue = data.total_savings % threshold;
+            document.getElementById("pool-display").innerText = `${poolValue.toFixed(2)} / ${threshold} TL`;
+            document.getElementById("pool-bar").style.width = `${Math.min((poolValue / threshold) * 100, 100)}%`;
         }
 
         async function fetchTransactions() {
@@ -1577,6 +1589,7 @@
             }
             if (id === 'modal-all-transfers') loadAllTransfers();
             if (id === 'modal-profile-info') loadProfileData();
+            if (id === 'modal-settings') loadSettingsData();
         }
         function closeAllModals() {
             document.getElementById('modal-backdrop').classList.add('hidden');
@@ -1671,16 +1684,37 @@
         }
 
         // ===== SETTINGS SAVE =====
+        async function loadSettingsData() {
+            try {
+                const data = await apiFetch("/api/savings");
+                if (data) {
+                    document.getElementById('settings-percentage').value = data.savings_percentage_rate;
+                    document.getElementById('pct-display').innerText = `${data.savings_percentage_rate}%`;
+                    document.getElementById('settings-threshold').value = data.savings_threshold;
+                }
+            } catch (err) {
+                console.error("Settings load error:", err);
+            }
+        }
+
         async function saveSettings() {
             const pct = parseFloat(document.getElementById('settings-percentage').value);
+            const threshold = parseFloat(document.getElementById('settings-threshold').value);
+
+            if (isNaN(threshold) || threshold <= 0) {
+                showToast('Lütfen geçerli bir aktarım eşiği giriniz.');
+                return;
+            }
+
             const resp = await apiFetch('/api/settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ savings_percentage: pct })
+                body: JSON.stringify({ savings_percentage: pct, savings_threshold: threshold })
             });
             showToast('Ayarlar başarıyla kaydedildi!');
             closeAllModals();
             fetchSavings();
+            fetchSummary();
         }
 
         // ===== PROFILE DATA =====

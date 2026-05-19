@@ -161,6 +161,11 @@ async def run_background_simulation():
     logger.info("[Simülatör] Döngü başladı. Her 5-10 saniyede harcama üretilecek.")
 
     while True:
+        if not manager.active_connections:
+            logger.info("[Simülatör] Aktif WebSocket bağlantısı yok. Simülasyon uyutuluyor...")
+            await asyncio.sleep(5)
+            continue
+
         sleep_time = random.randint(5, 10)
         await asyncio.sleep(sleep_time)
 
@@ -349,6 +354,7 @@ class UserCreate(BaseModel):
 
 class SettingsUpdate(BaseModel):
     savings_percentage: float
+    savings_threshold: Optional[float] = None
 
 
 class TransactionRequest(BaseModel):
@@ -427,8 +433,18 @@ def update_settings(
     if settings.savings_percentage < 0 or settings.savings_percentage > 100:
         raise HTTPException(status_code=400, detail="Geçersiz yüzde")
     current_user.savings_percentage = settings.savings_percentage
+    
+    if settings.savings_threshold is not None:
+        if settings.savings_threshold <= 0:
+            raise HTTPException(status_code=400, detail="Geçersiz aktarım eşiği")
+        current_user.savings_threshold = settings.savings_threshold
+        
     db.commit()
-    return {"message": "Ayarlar güncellendi", "new_percentage": current_user.savings_percentage}
+    return {
+        "message": "Ayarlar güncellendi",
+        "new_percentage": current_user.savings_percentage,
+        "new_threshold": current_user.savings_threshold,
+    }
 
 
 @app.get("/api/savings", summary="Birikim Durumu", tags=["Birikim"])
