@@ -1,0 +1,31 @@
+# Ortam Değişkenleri
+.env
+
+# Python Önbellek Dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Sanal Ortam (Virtual Environment)
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Veritabanı ve SQLite
+*.sqlite3
+*.db
+
+# IDE ve Editörler
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker
+.docker/
+
+chat_test.html

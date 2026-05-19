@@ -1,0 +1,69 @@
+
+
+services:
+  # 1. Veritabanı (PostgreSQL)
+  postgres:
+    image: postgres:15-alpine
+    container_name: soloflow-db
+    restart: always
+    environment:
+      POSTGRES_USER: soloflow_user
+      POSTGRES_PASSWORD: soloflow_password
+      POSTGRES_DB: soloflow_db
+    ports:
+      - "5432:5432" # Ekipteki herkes 5432 portu üzerinden DB'ye bağlanacak
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Arka Plan İşlemleri ve Kuyruk Yönetimi (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: soloflow-redis
+    restart: always
+    ports:
+      - "6379:6379" # Uygulamamız 6379 portundan kuyruğa iş gönderecek
+    volumes:
+      - redis_data:/data
+
+  # 3. Backend Uygulaması (FastAPI)
+  backend:
+    build: ./backend
+    container_name: soloflow-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app # Kod değişikliklerini anında görmek için klasörü bağlarız
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+
+  # 4. Arka Plan İşçisi (Celery Worker)
+  celery_worker:
+    build: ./backend
+    container_name: soloflow-celery
+    restart: always
+    command: celery -A app.celery_worker.celery_app worker --loglevel=info
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://soloflow_user:soloflow_password@postgres:5432/soloflow_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+      - backend
+
+# Verilerin bilgisayar kapanıp açıldığında veya container durduğunda silinmemesi için kalıcı disk alanları
+volumes:
+  postgres_data:
+  redis_data:

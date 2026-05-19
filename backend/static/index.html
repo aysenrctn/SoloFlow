@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>SoloFlow - Otonom Finans</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#006c49",
+                        "on-surface": "#0b1c30",
+                        "on-surface-variant": "#3c4a42",
+                        "background": "#f8f9ff",
+                        "surface": "#ffffff",
+                        "outline-variant": "#e2e8f0",
+                        "inverse-surface": "#213145",
+                        "error": "#ba1a1a",
+                        "secondary": "#565e74"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface">
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-md flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md space-y-6 relative">
+            <button onclick="hideLogin()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
+            <h2 class="text-2xl font-bold text-center text-primary">SoloFlow'a Giriş Yap</h2>
+            <div class="space-y-4">
+                <input id="login-username" type="text" placeholder="Kullanıcı Adı" class="w-full px-4 py-3 rounded-xl border border-outline-variant focus:ring-primary focus:border-primary">
+                <div class="relative">
+                    <input id="login-password" type="password" placeholder="Şifre" class="w-full px-4 py-3 pr-12 rounded-xl border border-outline-variant focus:ring-primary focus:border-primary">
+                    <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">visibility</span>
+                    </button>
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-primary text-white py-3 rounded-xl font-bold">Giriş Yap</button>
+            </div>
+            <p id="login-error" class="text-error text-center text-sm hidden"></p>
+        </div>
+    </div>
+    <!-- Landing Page -->
+    <div id="landing-page" class="min-h-screen bg-[#f8fafc] flex flex-col hidden">
+        <!-- Landing Navbar -->
+        <header class="w-full bg-[#f8fafc] px-8 py-6 flex justify-between items-center max-w-7xl mx-auto">
+            <div class="text-[#046c4e] font-bold text-2xl tracking-tight">SoloFlow</div>
+            <div class="hidden md:flex gap-8 text-sm font-semibold text-gray-600">
+                <a href="#hakkimizda" onclick="event.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'});" class="hover:text-[#046c4e] transition-colors">Hakkımızda</a>
+                <a href="#nasil-calisir" onclick="event.preventDefault(); document.getElementById('nasil-calisir').scrollIntoView({behavior: 'smooth'});" class="hover:text-[#046c4e] transition-colors">Nasıl Çalışır?</a>
+                <a href="#yapay-zeka-danismani" onclick="event.preventDefault(); document.getElementById('yapay-zeka-danismani').scrollIntoView({behavior: 'smooth'});" class="hover:text-[#046c4e] transition-colors">Yapay Zeka Danışmanı</a>
+            </div>
+            <div class="flex gap-4 items-center">
+                <button onclick="showLogin()" class="text-sm font-bold text-gray-700 hover:text-[#046c4e] transition-colors">Giriş Yap</button>
+                <button onclick="showRegister()" class="bg-[#046c4e] text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md hover:-translate-y-0.5 transition-all">Kayıt Ol</button>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="max-w-7xl mx-auto px-8 pt-12 pb-24 flex flex-col lg:flex-row items-center gap-12 flex-1">
+            <div class="lg:w-1/2 space-y-8">
+                <div class="bg-[#e6f4f1] text-[#046c4e] px-4 py-2 rounded-full inline-flex items-center gap-2 font-semibold text-sm border border-[#cce8e0]">
+                    <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                    Otonom Finans Devrimi
+                </div>
+                <h1 class="text-5xl lg:text-6xl font-bold text-[#1a202c] leading-tight tracking-tight">
+                    SoloFlow: Siz Harcayın, Yapay Zeka Sizin İçin <br/>
+                    <span class="text-[#046c4e]">Biriktirsin</span>
+                </h1>
+                <p class="text-gray-600 text-lg leading-relaxed max-w-lg">
+                    Freelancerlar ve düzensiz gelirli çalışanlar için otonom finans devrimi. Gemini API ile harcamalarınızı anında analiz ediyor, küçük payları sanal havuzda toplayıp toplu yatırıma dönüştürüyoruz.
+                </p>
+                <button onclick="showRegister()" class="bg-[#046c4e] text-white px-8 py-4 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-[#046c4e]/30 hover:-translate-y-1 transition-all text-lg">
+                    Hemen Başla <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+                
+                <div class="flex items-center gap-4 pt-4">
+                    <div class="flex -space-x-3">
+                        <img class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                        <img class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                        <img class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                    </div>
+                    <div class="text-sm">
+                        <div class="font-bold text-gray-900">10,000+ Kullanıcı</div>
+                        <div class="text-gray-500">Düzenli birikim yapıyor</div>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:w-1/2 relative">
+                <!-- Decorative background blob -->
+                <div class="absolute inset-0 bg-[#e6f4f1] rounded-[3rem] -rotate-6 scale-105 z-0 opacity-50"></div>
+                <!-- Generated Hero Image -->
+                <img src="images/hero.png" alt="SoloFlow AI Dashboard" class="relative z-10 w-full object-contain mix-blend-multiply rounded-[2rem] shadow-2xl"/>
+            </div>
+        </section>
+
+        <!-- Features Section (Nasıl Çalışır?) -->
+        <section id="nasil-calisir" class="bg-white py-24 border-t border-gray-100">
+            <div class="max-w-7xl mx-auto px-8">
+                <div class="text-center mb-16 space-y-4">
+                    <h2 class="text-4xl font-bold text-gray-900 tracking-tight">Nasıl Çalışır?</h2>
+                    <p class="text-gray-500 text-lg">Harcadıkça biriktiren, tamamen otonom ve akıllı mikro-birikim döngüsüyle tanışın.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="w-12 h-12 bg-[#e6f4f1] text-[#046c4e] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined">payments</span>
+                            </div>
+                            <span class="text-3xl font-black text-gray-100">01</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Harcama Analizi</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">Giriş yaptıktan sonra hesabınızda gerçekleşen her kart harcaması anlık olarak sisteme yansıtılır.</p>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="w-12 h-12 bg-[#e6f4f1] text-[#046c4e] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined">percent</span>
+                            </div>
+                            <span class="text-3xl font-black text-gray-100">02</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Yüzdesel Mikro-Birikim</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">Belirlediğiniz birikim oranına (örn. %1) göre, her harcamanızın o kadarlık kısmı anında birikime ayrılır.</p>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="w-12 h-12 bg-[#e6f4f1] text-[#046c4e] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined">water_drop</span>
+                            </div>
+                            <span class="text-3xl font-black text-gray-100">03</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Sanal Birikim Havuzu</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">Harcamalarınızdan ayrılan yüzdesel mikro tutarlar, sanal havuzunuzda birikerek güvence altına alınır.</p>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="bg-white border border-gray-100 p-8 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="w-12 h-12 bg-[#e6f4f1] text-[#046c4e] rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined">trending_up</span>
+                            </div>
+                            <span class="text-3xl font-black text-gray-100">04</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">Otonom Yatırım Aktarımı</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">Havuzdaki birikiminiz belirlediğiniz eşiğe (örn. 100 TL) ulaştığında, otomatik olarak yatırım fonunuza aktarılır.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chatbot Section -->
+        <section id="yapay-zeka-danismani" class="bg-[#f8fafc] py-24">
+            <div class="max-w-7xl mx-auto px-8 flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2 space-y-8">
+                    <h2 class="text-4xl font-bold text-gray-900 leading-tight tracking-tight">Yapay Zeka Yatırım <br/> Analisti</h2>
+                    <p class="text-gray-600 text-lg leading-relaxed max-w-lg">
+                        Sadece biriktirmekle kalmayın, paranızı en doğru varlıklarda değerlendirin. Gemini destekli analistimiz canlı verileri inceler, kur risklerini hesaplar ve portföyünüze özel tavsiyeler sunar.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-3">
+                            <div class="text-[#046c4e]"><span class="material-symbols-outlined">check_circle</span></div>
+                            <span class="text-gray-700 font-medium">Canlı piyasa verileri ve trend analizi</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div class="text-[#046c4e]"><span class="material-symbols-outlined">check_circle</span></div>
+                            <span class="text-gray-700 font-medium">Döviz bazlı varlıklar için kur etkisi kıyaslamaları</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div class="text-[#046c4e]"><span class="material-symbols-outlined">check_circle</span></div>
+                            <span class="text-gray-700 font-medium">Risk toleransınıza uygun portföy dağılım önerileri</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="lg:w-1/2 w-full">
+                    <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 space-y-6">
+                        <!-- Chat Bubble 1 (User) -->
+                        <div class="flex gap-4 items-end justify-end">
+                            <div class="bg-[#e6f4f1] text-[#046c4e] font-medium p-4 rounded-2xl rounded-br-none text-sm leading-relaxed max-w-[85%]">
+                                SoloFlow Analist, birikimlerimi enflasyona karşı korumak için şu an hangi yatırım araçları daha güvenli görünüyor?
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center text-white shrink-0">
+                                <span class="material-symbols-outlined text-sm">person</span>
+                            </div>
+                        </div>
+                        <!-- Chat Bubble 2 (Bot) -->
+                        <div class="flex gap-4 items-end">
+                            <div class="w-8 h-8 rounded-full bg-[#046c4e] flex items-center justify-center text-white shrink-0">
+                                <span class="material-symbols-outlined text-sm">smart_toy</span>
+                            </div>
+                            <div class="bg-[#f1f5f9] text-gray-800 p-4 rounded-2xl rounded-bl-none text-sm leading-relaxed max-w-[85%]">
+                                Mevcut piyasa şartlarında Likit Para Piyasası Fonları en güvenli liman olarak öne çıkıyor. Koruma katsayısını artırmak adına otonom birikimlerinizi %70 Para Piyasası Fonu, %30 ise Altın Katılım Fonu olarak dengeli bir sepette değerlendirebiliriz. (YTD)
+                            </div>
+                        </div>
+                        
+                        <!-- Input Field -->
+                        <div class="pt-4 mt-4 flex items-center gap-3 bg-gray-50 p-2 rounded-2xl border border-gray-100">
+                            <button class="text-gray-400 p-2 hover:text-gray-600"><span class="material-symbols-outlined">add_circle</span></button>
+                            <input type="text" placeholder="Danışmana bir şey sorun..." class="flex-1 bg-transparent border-none text-sm focus:ring-0 px-2 py-2" disabled>
+                            <button class="text-[#046c4e] p-2 hover:bg-[#e6f4f1] rounded-xl transition-colors"><span class="material-symbols-outlined">send</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Landing Footer -->
+        <footer class="bg-white border-t border-gray-100 py-8 mt-auto">
+            <div class="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="text-[#046c4e] font-bold text-xl tracking-tight">SoloFlow</span>
+                    <span class="text-sm text-gray-500">© 2024 SoloFlow. Autonomous Financial Intelligence.</span>
+                </div>
+                <div class="flex gap-8 text-sm text-gray-500 font-medium">
+                    <a href="#" class="hover:text-[#046c4e] transition-colors">Kullanım Şartları</a>
+                    <a href="#" class="hover:text-[#046c4e] transition-colors">Gizlilik Politikası</a>
+                    <a href="#" class="hover:text-[#046c4e] transition-colors">Destek Al</a>
+                    <a href="#" class="hover:text-[#046c4e] transition-colors">Güvenlik</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register-page" class="min-h-screen bg-white hidden flex-col md:flex-row">
+        <!-- Left Side -->
+        <div class="w-full md:w-1/2 bg-gradient-to-br from-[#f2f8fc] to-[#e6f4f1] p-12 lg:p-24 flex flex-col justify-between relative overflow-hidden">
+            <!-- Background gradient/blob (optional) -->
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/40 via-transparent to-transparent opacity-50"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center gap-2 mb-16 cursor-pointer" onclick="showLanding()">
+                    <div class="w-8 h-8 bg-[#046c4e] rounded-[10px] flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-sm">water_drop</span>
+                    </div>
+                    <span class="text-[#046c4e] font-bold text-xl tracking-tight">SoloFlow</span>
+                </div>
+                
+                <h1 class="text-4xl lg:text-5xl font-bold text-[#1a202c] leading-tight mb-6 tracking-tight">
+                    Geleceğinize <br/>
+                    <span class="text-[#046c4e]">Bugünden</span> Yatırım <br/>
+                    Yapın.
+                </h1>
+                
+                <p class="text-gray-600 text-lg leading-relaxed max-w-md mb-12">
+                    Finansal zekanızı güçlendirmeye başlayın. Profesyonel araçlar ve güvenli altyapı ile yatırımlarınızı kolayca yönetin.
+                </p>
+                
+                <div class="space-y-8">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-[#dcfce7] text-[#046c4e] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-sm">security</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Banka Sınıfı Güvenliği</h4>
+                            <p class="text-gray-500 text-sm mt-0.5">Varlıklarınız her zaman güvende.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-[#dcfce7] text-[#046c4e] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-sm">speed</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Hızlı İşlemler</h4>
+                            <p class="text-gray-500 text-sm mt-0.5">Saniyeler içinde alım satım.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex items-center gap-4 mt-16">
+                <div class="flex -space-x-3">
+                    <img class="w-10 h-10 rounded-full border-2 border-[#eef6f3] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                    <img class="w-10 h-10 rounded-full border-2 border-[#eef6f3] object-cover" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                    <img class="w-10 h-10 rounded-full border-2 border-[#eef6f3] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=64&h=64" alt="User"/>
+                </div>
+                <div class="text-sm text-gray-500">
+                    10,000+ mutlu yatırımcı
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side -->
+        <div class="w-full md:w-1/2 bg-white flex flex-col h-full min-h-screen">
+            <!-- Navbar -->
+            <header class="w-full px-8 py-6 flex justify-between items-center border-b border-transparent">
+                <!-- Back to Home -->
+                <button onclick="showLanding()" class="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-900 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Ana Sayfa
+                </button>
+                <!-- Auth button -->
+                <div class="flex items-center gap-2 text-sm font-semibold">
+                    <span class="text-gray-400 font-medium">Zaten üye misiniz?</span>
+                    <button onclick="showLogin()" class="text-[#046c4e] hover:text-[#03543c] font-bold transition-colors">Giriş Yap</button>
+                </div>
+            </header>
+            
+            <!-- Form Area -->
+            <div class="flex-1 flex flex-col justify-center px-8 lg:px-24 py-12 max-w-2xl mx-auto w-full">
+                <h2 class="text-[32px] font-bold text-gray-900 mb-2">Hesap Oluştur</h2>
+                <p class="text-gray-500 text-sm mb-10">Bilgilerinizi girerek saniyeler içinde kayıt olun.</p>
+                
+                <form id="register-form" class="space-y-4" onsubmit="event.preventDefault(); handleRegister();">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Ad Soyad -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Ad Soyad</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">person_outline</span>
+                                <input type="text" id="reg-fullname" placeholder="Kimlikteki adınız" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                            </div>
+                        </div>
+                        <!-- TC Kimlik -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">TC Kimlik No</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">badge</span>
+                                <input type="text" id="reg-tc" maxlength="11" placeholder="11 Haneli TC Numaranız" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                            </div>
+                        </div>
+                        <!-- Doğum Tarihi -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Doğum Tarihi</label>
+                            <div class="relative">
+                                <input type="date" id="reg-birth" class="w-full px-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-500 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all" required>
+                            </div>
+                        </div>
+                        <!-- Telefon -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Telefon Numarası</label>
+                            <div class="flex">
+                                <span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-200 bg-transparent text-gray-700 text-[14px]">
+                                    +90
+                                </span>
+                                <input type="text" id="reg-phone" placeholder="5XX XXX XX XX" class="flex-1 min-w-0 px-3 py-2 rounded-none rounded-r-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                            </div>
+                        </div>
+                        <!-- E-posta -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">E-posta</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">mail</span>
+                                <input type="email" id="reg-email" placeholder="ornek@eposta.com" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                            </div>
+                        </div>
+                        <!-- Kullanıcı Adı -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Kullanıcı Adı</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">alternate_email</span>
+                                <input type="text" id="reg-username" placeholder="Giriş için kullanıcı adı" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                            </div>
+                        </div>
+                        <!-- Şifre -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Şifre</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">lock</span>
+                                <input type="password" id="reg-password" placeholder="Şifreniz" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all" required>
+                            </div>
+                        </div>
+                        <!-- Şifre Tekrar -->
+                        <div class="space-y-1">
+                            <label class="text-[13px] font-bold text-gray-900">Şifre Tekrar</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">lock</span>
+                                <input type="password" id="reg-password-confirm" placeholder="Şifrenizi tekrar yazın" class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hedef Yatırım IBAN -->
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[13px] font-bold text-gray-900">Hedef Yatırım IBAN</label>
+                            <span class="material-symbols-outlined text-gray-400 text-[16px] cursor-help">info</span>
+                        </div>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-200 bg-transparent text-gray-700 text-[14px] font-bold">
+                                TR
+                            </span>
+                            <input type="text" id="reg-iban" maxlength="24" placeholder="XX XXXX XXXX XXXX XXXX XX" class="flex-1 min-w-0 px-3 py-2 rounded-none rounded-r-lg border border-gray-200 text-[14px] text-gray-700 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all placeholder:text-gray-400" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkbox -->
+                    <div class="flex items-start gap-3 pt-1">
+                        <div class="flex items-center h-5">
+                            <input type="checkbox" id="reg-kvkk" onclick="handleCheckboxClick(event)" class="w-4 h-4 rounded border-gray-300 text-[#046c4e] focus:ring-[#046c4e]" required>
+                        </div>
+                        <label class="text-[12px] text-gray-500 leading-relaxed">
+                            <a href="#" onclick="event.preventDefault(); openLegalModal();" class="text-[#046c4e] font-semibold hover:underline">Kullanıcı Sözleşmesi</a>'ni ve <a href="#" onclick="event.preventDefault(); openLegalModal();" class="text-[#046c4e] font-semibold hover:underline">KVKK Aydınlatma Metni</a>'ni okudum, anladım ve onaylıyorum.
+                        </label>
+                    </div>
+
+                    <!-- Hata Mesajı -->
+                    <div id="register-error" class="text-red-500 text-xs font-bold hidden text-center mt-2"></div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-[#046c4e] text-white py-3 rounded-lg font-bold hover:bg-[#03543c] transition-colors mt-2 flex items-center justify-center gap-2">
+                        Kayıt Ol <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                    
+                    <p class="text-center text-[13px] text-gray-500 mt-4">
+                        Zaten bir hesabınız var mı? <button type="button" onclick="showLogin()" class="text-[#046c4e] font-bold">Giriş Yap</button>
+                    </p>
+                </form>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="w-full px-8 py-6 border-t border-gray-50 flex justify-between items-center text-[11px] text-gray-400 mt-auto">
+                <div>© 2024 SoloFlow Financial Technologies.</div>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-gray-600">Gizlilik</a>
+                    <a href="#" class="hover:text-gray-600">Şartlar</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <main id="dashboard-main" class="flex flex-col min-h-screen hidden">
+        <!-- Top Navigation Bar -->
+        <header class="w-full top-0 sticky z-40 bg-white shadow-sm border-b border-outline-variant px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <div class="relative hidden sm:block">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                    <input id="dashboard-search" oninput="dashboardSearch(this.value)" class="bg-[#f0f4f8] border-none rounded-full pl-10 pr-4 py-2 w-64 text-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Varlık veya işlem ara..." type="text"/>
+                </div>
+                <div class="hidden lg:flex gap-8">
+                    <a id="nav-piyasalar" onclick="scrollToSection('market-section')" class="cursor-pointer text-primary font-semibold border-b-2 border-primary pb-1">Piyasalar</a>
+                    <a id="nav-varliklar" onclick="scrollToSection('portfolio-section')" class="cursor-pointer text-on-surface-variant hover:text-primary transition-colors">Varlıklar</a>
+                    <a id="nav-birikim" onclick="scrollToSection('savings-section')" class="cursor-pointer text-on-surface-variant hover:text-primary transition-colors">Birikim</a>
+                    <a id="nav-gecmis" onclick="scrollToSection('history-section')" class="cursor-pointer text-on-surface-variant hover:text-primary transition-colors">Geçmiş</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="relative">
+                    <button id="notif-btn" onclick="toggleNotifications()" class="p-2 rounded-full hover:bg-gray-100 transition-colors relative">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <!-- Notification Panel -->
+                    <div id="notif-panel" class="hidden absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+                        <div class="flex justify-between items-center px-5 py-4 border-b">
+                            <h4 class="font-bold text-gray-900">Bildirimler</h4>
+                            <button onclick="clearNotifications()" class="text-xs text-[#046c4e] font-bold hover:underline">Hepsini Temizle</button>
+                        </div>
+                        <div id="notif-list" class="divide-y divide-gray-50 max-h-72 overflow-y-auto">
+                            <div class="flex gap-3 px-5 py-4 hover:bg-gray-50">
+                                <div class="w-9 h-9 bg-[#e6f4f1] rounded-full flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[#046c4e] text-sm">savings</span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">Birikim Güncellendi</div>
+                                    <div class="text-xs text-gray-400 mt-0.5">Havuzunuz %82 doluluk oranına ulaştı.</div>
+                                    <div class="text-[10px] text-gray-300 mt-1">2 dakika önce</div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 px-5 py-4 hover:bg-gray-50">
+                                <div class="w-9 h-9 bg-blue-50 rounded-full flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-blue-400 text-sm">trending_up</span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">Piyasa Haberi</div>
+                                    <div class="text-xs text-gray-400 mt-0.5">Altın fonu bugün %1.2 değer kazandı.</div>
+                                    <div class="text-[10px] text-gray-300 mt-1">1 saat önce</div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 px-5 py-4 hover:bg-gray-50">
+                                <div class="w-9 h-9 bg-green-50 rounded-full flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-green-500 text-sm">check_circle</span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">Transfer Tamamlandı</div>
+                                    <div class="text-xs text-gray-400 mt-0.5">100 TL yatırım hesabınıza aktarıldı.</div>
+                                    <div class="text-[10px] text-gray-300 mt-1">Dün</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div onclick="openModal('modal-profile-info')" class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded-lg">
+                    <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+                    <span id="user-name-display" class="hidden sm:inline font-semibold">Yükleniyor...</span>
+                </div>
+                <button onclick="logout()" class="p-2 rounded-full hover:bg-red-50 text-error">
+                    <span class="material-symbols-outlined">logout</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-8 space-y-10 flex-1">
+            <!-- Market Overview -->
+            <div id="market-section"></div>
+            <section>
+                <div class="flex justify-between items-end mb-4">
+                    <h2 class="text-xl font-bold text-on-surface">Piyasa Özeti</h2>
+                    <button onclick="openAllMarketsModal()" class="text-primary text-sm font-semibold hover:underline bg-transparent border-none cursor-pointer">Tümünü Gör</button>
+                </div>
+                <div id="market-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dinamik -->
+                </div>
+            </section>
+
+            <!-- Savings Jar Highlight -->
+            <div id="savings-section"></div>
+            <section class="space-y-6">
+                <div class="bg-white rounded-[2.5rem] border border-outline-variant shadow-sm overflow-hidden relative">
+                    <div class="absolute top-0 right-0 p-8">
+                        <div class="bg-[#e6f3ef] text-primary px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">verified</span>
+                            Otonom Birikim Aktif
+                        </div>
+                    </div>
+                    <div class="flex flex-col lg:flex-row items-center p-12 gap-12">
+                        <div class="w-full lg:w-1/2 flex justify-center relative">
+                            <div class="absolute inset-0 bg-primary opacity-5 blur-[100px] rounded-full"></div>
+                            <img alt="Jar" class="max-w-[380px] w-full drop-shadow-2xl relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVi4bZeTvW4H5kLw7Q5o8YEcmChpoeNcUAkqwaSWIVe88Tsvr8qznzY7FW8ceTBZy7e5n0S7ft9A8TXsaaL2RllDlTyzrtjjBM-GwiFarMqFOLLv_07Sqz02dSoqEDvNIznvFojGiVfN1xgGVUw4xIbpLQ3M_HqwqdeVG8l4uY3zoJ_RAonmZdD2NtRVIgee-G2apQNA4zUlit7rz1EHdI-JjPclwqyyYEKKzjuEXFHfqfg-uJ3QjF_Mm0TtUu9P0LZ91QQTwVHp4"/>
+                        </div>
+                        <div class="w-full lg:w-1/2 space-y-8">
+                            <div class="space-y-4">
+                                <span class="text-primary tracking-widest uppercase font-bold text-sm">Tasarruf Kavanozu</span>
+                                <h3 id="total-savings-display" class="text-6xl font-black text-on-surface">0.00 TL</h3>
+                                <div class="flex items-center gap-6">
+                                    <div class="flex items-center gap-1 text-primary font-bold">
+                                        <span class="material-symbols-outlined">trending_up</span>
+                                        <span id="monthly-saved-display">+0 TL (Bu ay)</span>
+                                    </div>
+                                    <div class="h-4 w-[1px] bg-gray-300"></div>
+                                    <div id="target-display" class="text-on-surface-variant">Hedef: 0 TL</div>
+                                </div>
+                            </div>
+                            <p class="text-on-surface-variant text-lg leading-relaxed">
+                                Her harcamanızın belirlediğiniz birikim oranı doğrultusunda anında hesaplanan mikro-tasarrufları otonom olarak biriktiriyor ve otomatik yatırıma dönüştürüyoruz.
+                            </p>
+                            <div class="flex gap-4">
+                                <button onclick="openModal('modal-withdraw')" class="bg-primary text-white px-8 py-4 rounded-full font-bold shadow-lg shadow-primary/20 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                                    <span class="material-symbols-outlined">account_balance_wallet</span>
+                                    Yönet ve Çek
+                                </button>
+                                <button onclick="openModal('modal-settings')" class="bg-[#e5eeff] text-on-surface px-8 py-4 rounded-full font-bold hover:bg-[#d0e0ff] transition-colors">
+                                    Hedef Ayarları
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom Bars -->
+                    <div class="border-t border-outline-variant bg-[#fcfdfe] px-12 py-6 grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="flex items-center gap-6">
+                            <div class="p-3 bg-primary/10 rounded-xl">
+                                <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">YIL SONU TAHMİNİ</h4>
+                                    <span id="year-end-display" class="font-bold text-primary">0 TL</span>
+                                </div>
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden relative">
+                                    <div id="year-end-bar" class="h-full bg-primary transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="p-3 bg-secondary/10 rounded-xl">
+                                <span class="material-symbols-outlined text-secondary">waves</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider">Aktarım Havuzu</h4>
+                                    <span id="pool-display" class="font-bold text-on-surface">0 / 100 TL</span>
+                                </div>
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div id="pool-bar" class="h-full bg-secondary" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Portfolio Section (Dark) -->
+            <div id="portfolio-section"></div>
+            <section>
+                <div class="bg-[#111827] text-white rounded-[2.5rem] p-12 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary opacity-20 rounded-full blur-[80px]"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-10">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-1">Yatırım Portföyüm</h2>
+                                <p class="text-gray-400 text-sm">Toplam 3 aktif varlık</p>
+                            </div>
+                            <div class="flex gap-8 items-center">
+                                <div class="text-right">
+                                    <div class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">NET KAR/ZARAR</div>
+                                    <div id="portfolio-profit-display" class="text-primary-fixed text-2xl font-black text-[#6ffbbe] flex items-center gap-1">
+                                        <span class="material-symbols-outlined">trending_up</span>+0,00 TL
+                                    </div>
+                                </div>
+                                <button onclick="openModal('modal-portfolio')" class="bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-colors" title="Portföy Detayı">
+                                    <span class="material-symbols-outlined">expand_content</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                            <div class="lg:col-span-2 bg-white/5 border border-white/10 rounded-3xl p-8">
+                                <div class="flex justify-between items-end mb-8">
+                                    <div>
+                                        <div class="text-gray-400 text-sm mb-2">Toplam Portföy Değeri</div>
+                                        <div id="portfolio-value-display" class="text-5xl font-black">0,00 TL</div>
+                                    </div>
+                                    <div id="portfolio-sparkline" class="flex gap-1.5 items-end h-24">
+                                        <div class="w-3 bg-primary/20 rounded-t-sm transition-all duration-700 ease-out" style="height: 30%"></div>
+                                        <div class="w-3 bg-primary/30 rounded-t-sm transition-all duration-700 ease-out" style="height: 45%"></div>
+                                        <div class="w-3 bg-primary/40 rounded-t-sm transition-all duration-700 ease-out" style="height: 35%"></div>
+                                        <div class="w-3 bg-primary/50 rounded-t-sm transition-all duration-700 ease-out" style="height: 60%"></div>
+                                        <div class="w-3 bg-primary/60 rounded-t-sm transition-all duration-700 ease-out" style="height: 80%"></div>
+                                        <div class="w-3 bg-primary/70 rounded-t-sm transition-all duration-700 ease-out" style="height: 70%"></div>
+                                        <div class="w-3 bg-primary rounded-t-sm transition-all duration-700 ease-out" style="height: 100%"></div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-4 gap-4 pt-8 border-t border-white/10">
+                                    <div><div class="text-xs text-gray-500 mb-1">Hisse Senedi</div><div class="font-bold">45%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Emtia</div><div class="font-bold">30%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Kripto</div><div class="font-bold">15%</div></div>
+                                    <div><div class="text-xs text-gray-500 mb-1">Nakit</div><div class="font-bold">10%</div></div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col justify-between">
+                                <div id="portfolio-assets-list" class="space-y-4">
+                                    <!-- Dynamic Assets will load here -->
+                                </div>
+                                <button onclick="openModal('modal-portfolio')" class="w-full py-3 mt-4 border border-white/10 rounded-xl hover:bg-white/5 transition-all text-xs font-bold uppercase tracking-widest">Varlık Detaylarını Gör</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions & History -->
+            <div id="history-section"></div>
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 space-y-6">
+                    <h3 class="text-xl font-bold">Harcama & Birikim</h3>
+                    <div id="transaction-list" class="space-y-4">
+                        <!-- Dinamik -->
+                    </div>
+                </div>
+                <div class="lg:col-span-7 bg-white p-8 rounded-[2rem] border border-outline-variant shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-bold">Yatırım Geçmişi</h3>
+                        <div class="flex gap-4">
+                            <button onclick="downloadTransfers()" class="material-symbols-outlined text-gray-400 hover:text-primary transition-colors" title="CSV İndir">download</button>
+                            <button onclick="openModal('modal-filter')" class="material-symbols-outlined text-gray-400 hover:text-primary transition-colors" title="Filtrele">filter_list</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left">
+                            <thead class="text-xs text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                                <tr>
+                                    <th class="pb-4">VARLIK</th>
+                                    <th class="pb-4">MIKTAR</th>
+                                    <th class="pb-4">TARIH</th>
+                                    <th class="pb-4 text-right">DURUM</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transfer-list" class="divide-y divide-gray-50 text-sm">
+                                <!-- Dinamik -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openModal('modal-all-transfers')" class="mt-8 pt-6 border-t border-gray-100 text-primary font-bold text-center w-full hover:text-[#03543c] transition-colors">Tüm Yatırım Geçmişini Görüntüle →</button>
+                </div>
+            </section>
+        </div>
+
+        <footer class="w-full mt-auto bg-white border-t border-outline-variant py-8 px-8 flex justify-between items-center text-xs text-gray-400">
+            <div>© 2026 SoloFlow Intelligence. Tüm hakları saklıdır.</div>
+            <div class="flex gap-6">
+                <a href="#">Gizlilik Politikası</a>
+                <a href="#">Kullanım Şartları</a>
+                <a href="#">Destek</a>
+                <a href="#">Güvenlik</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Modal Backdrop -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] hidden" onclick="closeAllModals()"></div>
+
+    <!-- Modal: Yönet ve Çek -->
+    <div id="modal-withdraw" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Tasarruf Havuzu Yönetimi</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="bg-[#f0fdf9] rounded-2xl p-6 mb-6 text-center">
+            <div class="text-sm text-[#046c4e] font-bold mb-1">Mevcut Bakiye</div>
+            <div id="modal-savings-balance" class="text-4xl font-black text-[#046c4e]">0.00 TL</div>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-gray-700">Çekilecek Miktar (TL)</label>
+                <input id="withdraw-amount" type="number" placeholder="0.00" class="w-full mt-1 px-4 py-3 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700">Hedef IBAN</label>
+                <input type="text" placeholder="TR XX XXXX ..." class="w-full mt-1 px-4 py-3 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+            </div>
+            <button onclick="showToast('Transfer talebi oluşturuldu! İşleminiz inceleniyor.'); closeAllModals();" class="w-full bg-[#046c4e] text-white py-3.5 rounded-xl font-bold hover:bg-[#03543c] transition-colors">
+                Çekme Talebi Oluştur
+            </button>
+            <p class="text-xs text-gray-400 text-center">İşlemler 1-3 iş günü içinde gerçekleşir.</p>
+        </div>
+    </div>
+
+    <!-- Modal: Hedef Ayarları -->
+    <div id="modal-settings" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Birikim Hedef Ayarları</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-2">Birikim Oranı (%)</label>
+                <input id="settings-percentage" type="range" min="1" max="5" value="2" class="w-full accent-[#046c4e]" oninput="document.getElementById('pct-display').innerText = this.value + '%'">
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>1%</span><span id="pct-display" class="font-bold text-[#046c4e]">2%</span><span>5%</span>
+                </div>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Aktarım Eşiği (TL)</label>
+                <input id="settings-threshold" type="number" placeholder="100" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+                <p class="text-xs text-gray-400 mt-1">Bu miktara ulaşıldığında otomatik yatırım yapılır.</p>
+            </div>
+            <button onclick="saveSettings()" class="w-full bg-[#046c4e] text-white py-3.5 rounded-xl font-bold hover:bg-[#03543c] transition-colors">
+                Ayarları Kaydet
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Portföy Detay -->
+    <div id="modal-portfolio" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Portföy Detayları</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-[#046c4e]"></div><div><div class="font-bold text-sm">Altın Fonu</div><div class="text-xs text-gray-400">Emtia</div></div></div>
+                <div class="text-right"><div class="font-bold text-[#046c4e]">+8.4%</div><div class="text-xs text-gray-400">55.350 TL</div></div>
+            </div>
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-blue-400"></div><div><div class="font-bold text-sm">S&P 500 ETF</div><div class="text-xs text-gray-400">Hisse Senedi</div></div></div>
+                <div class="text-right"><div class="font-bold text-blue-500">+12.2%</div><div class="text-xs text-gray-400">82.900 TL</div></div>
+            </div>
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-orange-400"></div><div><div class="font-bold text-sm">Bitcoin</div><div class="text-xs text-gray-400">Kripto</div></div></div>
+                <div class="text-right"><div class="font-bold text-red-400">-2.1%</div><div class="text-xs text-gray-400">27.630 TL</div></div>
+            </div>
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                <div class="flex items-center gap-3"><div class="w-3 h-3 rounded-full bg-gray-400"></div><div><div class="font-bold text-sm">Nakit</div><div class="text-xs text-gray-400">TL</div></div></div>
+                <div class="text-right"><div class="font-bold text-gray-500">+0.0%</div><div class="text-xs text-gray-400">18.350 TL</div></div>
+            </div>
+        </div>
+        <div class="mt-6 pt-4 border-t flex justify-between items-center">
+            <span class="text-sm text-gray-500">Toplam Portföy</span>
+            <span class="font-black text-xl">184.230 TL</span>
+        </div>
+    </div>
+
+    <!-- Modal: Detaylı Piyasa Verileri -->
+    <div id="modal-all-markets" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 hidden max-h-[85vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Detaylı Piyasa Fiyatları</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="modal-market-list" class="space-y-4">
+            <!-- Dinamik doldurulacak -->
+        </div>
+    </div>
+
+    <!-- Modal: Filtre -->
+    <div id="modal-filter" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Geçmiş Filtrele</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Başlangıç Tarihi</label>
+                <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:ring-1 focus:ring-[#046c4e] text-sm">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Bitiş Tarihi</label>
+                <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:ring-1 focus:ring-[#046c4e] text-sm">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Min. Miktar (TL)</label>
+                <input type="number" placeholder="0" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:ring-1 focus:ring-[#046c4e] text-sm">
+            </div>
+            <button onclick="showToast('Filtre uygulandı!'); closeAllModals();" class="w-full bg-[#046c4e] text-white py-3 rounded-xl font-bold hover:bg-[#03543c] transition-colors">Uygula</button>
+        </div>
+    </div>
+
+    <!-- Modal: Tüm Transferler -->
+    <div id="modal-all-transfers" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-xl p-8 hidden max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 sticky top-0 bg-white">
+            <h3 class="text-xl font-bold">Tüm Yatırım Geçmişi</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <table class="w-full text-left text-sm">
+            <thead class="text-xs text-gray-400 uppercase border-b">
+                <tr><th class="pb-3">Varlık</th><th class="pb-3">Miktar</th><th class="pb-3">Tarih</th><th class="pb-3 text-right">Durum</th></tr>
+            </thead>
+            <tbody id="all-transfer-list" class="divide-y divide-gray-50"></tbody>
+        </table>
+        <button onclick="downloadTransfers()" class="mt-6 w-full border border-[#046c4e] text-[#046c4e] py-3 rounded-xl font-bold hover:bg-[#f0fdf9] transition-colors">CSV Olarak İndir</button>
+    </div>
+
+    <!-- Modal: Profil Bilgileri -->
+    <div id="modal-profile-info" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 hidden max-h-[85vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Kullanıcı Profili</h3>
+            <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="space-y-4">
+            <div class="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl">
+                <span class="material-symbols-outlined text-4xl text-[#046c4e]">account_circle</span>
+                <div>
+                    <h4 id="profile-full-name" class="font-bold text-gray-900">Yükleniyor...</h4>
+                    <p id="profile-username" class="text-xs text-gray-400">@username</p>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-gray-500">T.C. Kimlik Numarası</label>
+                    <input id="profile-tc" type="text" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-400 outline-none text-sm cursor-not-allowed" readonly>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-500">Doğum Tarihi</label>
+                    <input id="profile-birth" type="text" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-400 outline-none text-sm cursor-not-allowed" readonly>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-700">E-posta Adresi</label>
+                    <input id="profile-email" type="email" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-700">Telefon Numarası</label>
+                    <input id="profile-phone" type="text" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-700">Yatırım IBAN Numarası</label>
+                    <input id="profile-iban" type="text" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] outline-none text-sm">
+                </div>
+            </div>
+            <button onclick="saveProfile()" class="w-full bg-[#046c4e] text-white py-3.5 rounded-xl font-bold hover:bg-[#03543c] transition-colors mt-2">
+                Bilgileri Güncelle
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Sözleşme Onaylama (Gated Modal) -->
+    <div id="modal-legal" class="fixed inset-0 z-[250] bg-black/50 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-8 relative mx-4 space-y-6 flex flex-col max-h-[80vh]">
+            <div class="flex justify-between items-center pb-2 border-b border-gray-100">
+                <h3 id="legal-title" class="text-lg font-bold text-gray-900">Kullanıcı Sözleşmesi (1/2)</h3>
+                <button onclick="closeLegalModal()" class="text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            
+            <!-- Scrollable Content -->
+            <div id="legal-scroll-box" class="flex-1 overflow-y-auto border border-gray-100 rounded-2xl p-5 bg-gray-50 text-[13px] text-gray-600 leading-relaxed scroll-smooth">
+                <!-- İçerik Dinamik Yüklenecek -->
+            </div>
+            
+            <!-- Actions -->
+            <div class="pt-2">
+                <button id="legal-approve-btn" onclick="handleLegalApprove()" class="w-full py-3.5 rounded-xl font-bold bg-gray-100 text-gray-400 cursor-not-allowed transition-all" disabled>
+                    Lütfen metnin sonuna kadar kaydırın
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[300] bg-[#046c4e] text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg transition-all opacity-0 pointer-events-none"></div>
+
+    <!-- Chat UI -->
+    <div id="chat-window" class="fixed bottom-24 right-8 w-96 h-[32rem] bg-white rounded-3xl shadow-2xl border border-outline-variant flex flex-col overflow-hidden z-50 hidden">
+        <div class="bg-primary p-4 text-white flex justify-between items-center">
+            <div class="flex items-center gap-2"><span class="material-symbols-outlined">smart_toy</span><span class="font-bold">SoloFlow Analist</span></div>
+            <button onclick="toggleChat()" class="material-symbols-outlined">close</button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto overscroll-contain bg-gray-50"></div>
+        <div class="p-4 border-t flex gap-2">
+            <input id="chat-input" type="text" placeholder="Bir şey sor..." class="flex-1 bg-gray-100 border-none rounded-xl px-4 py-2 text-sm focus:ring-1 focus:ring-primary" onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()" class="bg-primary text-white p-2 rounded-xl"><span class="material-symbols-outlined">send</span></button>
+        </div>
+    </div>
+
+    <!-- AI Button -->
+    <div id="ai-button-container" class="fixed bottom-8 right-8 z-50 hidden">
+        <button onclick="toggleChat()" class="w-16 h-16 bg-[#006c49] text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-3xl">smart_toy</span>
+        </button>
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 relative mx-4">
+            <button onclick="hideLogin()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-900"><span class="material-symbols-outlined">close</span></button>
+            <div class="text-center mb-8">
+                <div class="w-12 h-12 bg-[#046c4e] rounded-[10px] flex items-center justify-center text-white mx-auto mb-4">
+                    <span class="material-symbols-outlined">water_drop</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Tekrar Hoş Geldiniz</h2>
+                <p class="text-gray-500 text-sm mt-2">SoloFlow hesabınıza giriş yapın</p>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-900">Kullanıcı Adı</label>
+                    <input type="text" id="login-username" class="w-full mt-1 px-4 py-3 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-900">Şifre</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#046c4e] focus:border-[#046c4e] outline-none transition-all" required>
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="login-error" class="text-red-500 text-xs font-bold hidden text-center"></div>
+                
+                <button type="submit" class="w-full bg-[#046c4e] text-white py-3.5 rounded-xl font-bold hover:bg-[#03543c] transition-colors mt-2">
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let TOKEN = localStorage.getItem("access_token");
+
+        function cleanDescription(desc) {
+            if (!desc) return '';
+            return desc.replace(/\s*-\s*(Kart No|Kart Numarası|Hesap No|Hesap Numarası|IBAN)\s*:\s*[A-Z0-9\s]+/gi, '')
+                       .replace(/\s*-\s*(Kart No|Kart Numarası|Hesap No|Hesap Numarası|IBAN)\s*:\s*\d+[\d\s]*/gi, '')
+                       .trim();
+        }
+
+        function updateYearEndPrediction(monthlySaved, savingsPercentage) {
+            const now = new Date();
+            const dayOfMonth = now.getDate();
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            
+            // Aylık baz birikim beklentisi (1% birikim oranı için aylık ortalama 150 TL birikim varsayılır)
+            const baseMonthlySavings = (savingsPercentage || 1.0) * 150;
+            
+            // Mevcut ayın gerçekleşen birikim hızı üzerinden aylık tahmin
+            const actualMonthlySavingsRate = (monthlySaved / (dayOfMonth || 1)) * daysInMonth;
+            
+            // Kararlılık için ağırlıklı ortalama (Bayesian Shrinkage): 
+            // Ayın başında gerçekleşen verilere az güvenilir (tahmin dalgalanmasın diye), 
+            // Ay ilerledikçe gerçekleşen verinin ağırlığı maksimum %25'e kadar artar.
+            const actualWeight = (dayOfMonth / daysInMonth) * 0.25; 
+            const blendedMonthlySavings = ((1 - actualWeight) * baseMonthlySavings) + (actualWeight * actualMonthlySavingsRate);
+            
+            // Yılın kalan gün sayısı
+            const endOfYear = new Date(now.getFullYear(), 11, 31);
+            const diffTime = Math.abs(endOfYear - now);
+            const remainingDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
+            
+            // Yılın kalan ayları (tam aylar)
+            const remainingMonths = 11 - now.getMonth();
+            const remainingDaysInCurrentMonth = daysInMonth - dayOfMonth;
+            
+            // Yıl sonu projeksiyonu:
+            // Gerçekleşen Birikim + Mevcut Ayın Kalan Günleri İçin Projeksiyon + Kalan Ayların Projeksiyonu
+            const currentMonthRemainingProj = (blendedMonthlySavings / daysInMonth) * remainingDaysInCurrentMonth;
+            const futureMonthsProj = blendedMonthlySavings * remainingMonths;
+            const projectedSavings = Math.round(monthlySaved + currentMonthRemainingProj + futureMonthsProj);
+            
+            // Mantıklı bir yıllık hedef (temel birikimin 12 katının 1.5 katı)
+            const annualTarget = Math.max(2000, Math.round(baseMonthlySavings * 12 * 1.5));
+            const progressPercent = Math.min(Math.round((projectedSavings / annualTarget) * 100), 100);
+            
+            // Arayüz elementlerini güncelle
+            document.getElementById('year-end-display').innerText = `${projectedSavings.toLocaleString('tr-TR')} TL`;
+            const bar = document.getElementById('year-end-bar');
+            if (bar) {
+                bar.style.width = `${progressPercent}%`;
+            }
+        }
+
+        function checkAuth() {
+            if (!TOKEN) {
+                document.getElementById("landing-page").classList.remove("hidden");
+                document.getElementById("register-page").classList.add("hidden");
+                document.getElementById("dashboard-main").classList.add("hidden");
+                document.getElementById("login-overlay").classList.add("hidden");
+                const aiBtn = document.getElementById("ai-button-container");
+                if(aiBtn) aiBtn.classList.add("hidden");
+            } else {
+                document.getElementById("landing-page").classList.add("hidden");
+                document.getElementById("register-page").classList.add("hidden");
+                document.getElementById("dashboard-main").classList.remove("hidden");
+                document.getElementById("login-overlay").classList.add("hidden");
+                const aiBtn = document.getElementById("ai-button-container");
+                if(aiBtn) aiBtn.classList.remove("hidden");
+                initDashboard();
+            }
+        }
+
+        function showRegister() {
+            document.getElementById("landing-page").classList.add("hidden");
+            document.getElementById("login-overlay").classList.add("hidden");
+            document.getElementById("register-page").classList.remove("hidden");
+            document.getElementById("register-page").classList.add("flex");
+        }
+
+        function showLanding() {
+            document.getElementById("register-page").classList.add("hidden");
+            document.getElementById("register-page").classList.remove("flex");
+            document.getElementById("login-overlay").classList.add("hidden");
+            document.getElementById("landing-page").classList.remove("hidden");
+        }
+
+        function showLogin() {
+            document.getElementById("login-overlay").classList.remove("hidden");
+            document.getElementById("login-overlay").classList.add("flex");
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            const icon = btnEl.querySelector('.material-symbols-outlined');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.innerText = "visibility_off";
+            } else {
+                input.type = "password";
+                icon.innerText = "visibility";
+            }
+        }
+
+        function hideLogin() {
+            document.getElementById("login-overlay").classList.add("hidden");
+            document.getElementById("login-overlay").classList.remove("flex");
+        }
+
+        async function handleLogin() {
+            const u = document.getElementById("login-username").value;
+            const p = document.getElementById("login-password").value;
+            const formData = new FormData();
+            formData.append("username", u); formData.append("password", p);
+            const resp = await fetch("/api/login", { method: "POST", body: formData });
+            const data = await resp.json();
+            if (resp.ok) { localStorage.setItem("access_token", data.access_token); TOKEN = data.access_token; checkAuth(); }
+            else { const err = document.getElementById("login-error"); err.innerText = data.detail; err.classList.remove("hidden"); }
+        }
+
+        async function handleRegister() {
+            const fullname = document.getElementById("reg-fullname").value.trim();
+            const tc = document.getElementById("reg-tc").value.trim();
+            const birth = document.getElementById("reg-birth").value;
+            const phoneVal = document.getElementById("reg-phone").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const username = document.getElementById("reg-username").value.trim();
+            const password = document.getElementById("reg-password").value;
+            const confirmPassword = document.getElementById("reg-password-confirm").value;
+            const ibanVal = document.getElementById("reg-iban").value.trim();
+            const kvkk = document.getElementById("reg-kvkk").checked;
+
+            if (!kvkk) {
+                showToast("Lütfen Kullanıcı Sözleşmesini ve KVKK metnini onaylayın.");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast("Şifreler uyuşmuyor!");
+                return;
+            }
+
+            const nameParts = fullname.split(" ");
+            if (nameParts.length < 2) {
+                showToast("Lütfen adınızı ve soyadınızı tam giriniz.");
+                return;
+            }
+            const lastName = nameParts.pop();
+            const firstName = nameParts.join(" ");
+
+            let phone = phoneVal.replace(/\s+/g, "");
+            if (phone.length === 10 && phone.startsWith("5")) {
+                phone = "0" + phone;
+            }
+
+            let cleanIban = ibanVal.replace(/\s+/g, "").toUpperCase();
+            if (!cleanIban.startsWith("TR")) {
+                cleanIban = "TR" + cleanIban;
+            }
+
+            const payload = {
+                username,
+                password,
+                first_name: firstName,
+                last_name: lastName,
+                tc_no: tc,
+                birth_date: birth,
+                phone_number: phone,
+                email,
+                target_investment_iban: cleanIban,
+                kvkk_approved: true
+            };
+
+            const errorEl = document.getElementById("register-error");
+            if (errorEl) errorEl.classList.add("hidden");
+
+            try {
+                const resp = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (resp.ok) {
+                    showToast("Kayıt başarılı! Şimdi giriş yapabilirsiniz.");
+                    showLogin();
+                    document.getElementById("register-form").reset();
+                } else {
+                    const errorDetail = data.detail || "Kayıt sırasında bir hata oluştu.";
+                    if (errorEl) {
+                        errorEl.innerText = errorDetail;
+                        errorEl.classList.remove("hidden");
+                    }
+                    showToast(errorDetail);
+                }
+            } catch (e) {
+                showToast("Sunucuyla bağlantı kurulamadı.");
+            }
+        }
+
+        let marketIntervalId = null;
+        function logout() { 
+            localStorage.removeItem("access_token"); 
+            if (marketIntervalId) clearInterval(marketIntervalId);
+            location.reload(); 
+        }
+
+        // ===== PORTFOLIO ANIMATIONS & MOCK DATA =====
+        let currentTotalInvested = 0;
+        let currentTotalSavings = 0;
+
+        const MOCK_ASSETS = [
+            { name: "Altın Fonu", change: 8.4, color: "bg-primary" },
+            { name: "S&P 500 ETF", change: 12.2, color: "bg-blue-400" },
+            { name: "Bitcoin", change: -2.1, color: "bg-orange-400" }
+        ];
+
+        function renderPortfolioAssets() {
+            const container = document.getElementById("portfolio-assets-list");
+            if (!container) return;
+            container.innerHTML = MOCK_ASSETS.map(asset => {
+                const isPositive = asset.change >= 0;
+                const changeClass = isPositive ? 'text-[#6ffbbe]' : 'text-red-400';
+                const changeSign = isPositive ? '+' : '';
+                return `
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between hover:bg-white/10 transition-all duration-300">
+                        <div class="flex items-center gap-3">
+                            <div class="w-3 h-3 rounded-full ${asset.color}"></div>
+                            <span class="text-sm font-bold">${asset.name}</span>
+                        </div>
+                        <span class="font-bold ${changeClass}">${changeSign}${asset.change}%</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function animateSparkline() {
+            const container = document.getElementById('portfolio-sparkline');
+            if (!container) return;
+            const bars = container.children;
+            for (let i = 0; i < bars.length; i++) {
+                const randomHeight = Math.floor(Math.random() * 80) + 20;
+                bars[i].style.height = `${randomHeight}%`;
+            }
+        }
+
+        function animateCount(elementId, startVal, endVal, duration = 1000) {
+            const obj = document.getElementById(elementId);
+            if (!obj) return;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = progress * (2 - progress);
+                const currentVal = startVal + (endVal - startVal) * easeProgress;
+                obj.innerText = `${currentVal.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL`;
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        function animateCountWithIcon(elementId, startVal, endVal, duration = 1000) {
+            const obj = document.getElementById(elementId);
+            if (!obj) return;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = progress * (2 - progress);
+                const currentVal = startVal + (endVal - startVal) * easeProgress;
+                obj.innerHTML = `<span class="material-symbols-outlined">trending_up</span>+${currentVal.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL`;
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        function updatePortfolio(animate = true) {
+            const valEl = document.getElementById('portfolio-value-display');
+            const profitEl = document.getElementById('portfolio-profit-display');
+            if (!valEl) return;
+            
+            const totalPortfolio = currentTotalInvested + currentTotalSavings;
+            const profit = totalPortfolio * 0.08; // 8% profit projection
+            
+            if (animate) {
+                const prevSavings = parseFloat(valEl.innerText.replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0;
+                animateCount('portfolio-value-display', prevSavings, totalPortfolio, 1000);
+                
+                const prevProfit = parseFloat(profitEl.innerText.replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0;
+                animateCountWithIcon('portfolio-profit-display', prevProfit, profit, 1000);
+                
+                animateSparkline();
+            } else {
+                valEl.innerText = `${totalPortfolio.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL`;
+                profitEl.innerHTML = `<span class="material-symbols-outlined">trending_up</span>+${profit.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL`;
+            }
+        }
+
+        function initDashboard() { 
+            fetchSummary(); 
+            fetchMarket(); 
+            fetchSavings(); 
+            fetchTransactions(); 
+            fetchTransfers(); 
+            renderPortfolioAssets();
+            initWebSocket(); 
+            
+            // Canlı piyasa verilerini her 3 saniyede bir güncelleyen döngü
+            if (marketIntervalId) clearInterval(marketIntervalId);
+            marketIntervalId = setInterval(fetchMarket, 3000);
+        }
+
+        // ===== WEBSOCKET — CANLI İŞLEM AKIŞI =====
+        let _ws = null;
+        let _wsRetryDelay = 2000;
+
+        function initWebSocket() {
+            if (_ws && (_ws.readyState === WebSocket.OPEN || _ws.readyState === WebSocket.CONNECTING)) return;
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            _ws = new WebSocket(`${proto}//${location.host}/ws/transactions`);
+
+            _ws.onopen = () => {
+                console.log('[WebSocket] Canlı bağlantı kuruldu.');
+                _wsRetryDelay = 2000;
+            };
+
+            _ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.event !== 'new_transaction') return;
+                    handleLiveTransaction(data);
+                } catch(e) { console.error('[WebSocket] Parse hatası:', e); }
+            };
+
+            _ws.onclose = () => {
+                console.warn(`[WebSocket] Bağlantı kesildi. ${_wsRetryDelay}ms sonra yeniden bağlanılıyor...`);
+                setTimeout(initWebSocket, _wsRetryDelay);
+                _wsRetryDelay = Math.min(_wsRetryDelay * 2, 30000);
+            };
+
+            _ws.onerror = (err) => { console.error('[WebSocket] Hata:', err); _ws.close(); };
+        }
+
+        function handleLiveTransaction(data) {
+            // 1) Harcama listesini güncelle — en üste ekle
+            const container = document.getElementById('transaction-list');
+
+            // Sadece gerçek "boş" placeholder'ı temizle (ws-transaction kartı değil)
+            const emptyMsg = container.querySelector('.ws-empty-placeholder');
+            if (emptyMsg) emptyMsg.remove();
+
+            // İlk yüklemede gelen statik kartları temizle (tek seferlik)
+            if (!container.dataset.wsActive) {
+                container.innerHTML = '';
+                container.dataset.wsActive = '1';
+            }
+
+            // insight: çok uzun veya hata içeriyorsa kısa tut
+            let insight = data.insight || '';
+            if (insight.length > 120 || insight.includes('RESOURCE_EXHAUSTED') || insight.includes('quota')) {
+                insight = '';
+            }
+
+            const card = document.createElement('div');
+            card.className = 'bg-white p-4 rounded-2xl border border-outline-variant shadow-sm ws-transaction';
+            card.style.animation = 'fadeSlideIn 0.4s ease';
+            card.innerHTML = `
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary">receipt_long</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold">${cleanDescription(data.description)}</div>
+                        <div class="text-[10px] text-gray-400">${data.category} &bull; ${new Date(data.timestamp).toLocaleTimeString('tr-TR')}</div>
+                    </div>
+                    <div class="text-right font-black">-${data.amount.toFixed(2)} TL</div>
+                </div>
+                <div class="mt-3 pt-3 border-t flex justify-between items-center text-[10px] font-bold text-primary">
+                    <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">add_circle</span> Otonom Birikim</div>
+                    <div>+${data.deduction_amount.toFixed(2)} TL</div>
+                </div>
+                ${insight ? `<div class="mt-2 text-[10px] text-gray-400 italic">&ldquo;${insight}&rdquo;</div>` : ''}
+            `;
+            container.prepend(card);
+
+            // Son 5 kartı göster, fazlasını kaldır
+            const cards = container.querySelectorAll('.ws-transaction');
+            if (cards.length > 5) cards[cards.length - 1].remove();
+
+            // 2) Birikim rakamlarını güncelle
+            const savings = data.total_savings_so_far;
+            document.getElementById('total-savings-display').innerText = `${savings.toLocaleString('tr-TR', {minimumFractionDigits:2})} TL`;
+            const threshold = parseFloat(document.getElementById('target-display').innerText.replace(/[^0-9.]/g, '')) || 100;
+            const poolValue = savings % threshold;
+            document.getElementById('pool-display').innerText = `${poolValue.toFixed(2)} / ${threshold} TL`;
+            document.getElementById('pool-bar').style.width = `${Math.min((poolValue / threshold) * 100, 100)}%`;
+
+            // Portföy değerini ve kar/zarar animasyonunu tetikle
+            currentTotalSavings = savings;
+            if (data.transferred_to_investment > 0) {
+                currentTotalInvested += data.transferred_to_investment;
+            }
+            updatePortfolio(true);
+
+            // 3) Bu ay birikimine ekle
+            const savedEl = document.getElementById('monthly-saved-display');
+            const currentSaved = parseFloat(savedEl.innerText.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+            const newSaved = currentSaved + data.deduction_amount;
+            savedEl.innerText = `+${newSaved.toLocaleString('tr-TR', {minimumFractionDigits:2})} TL (Bu ay)`;
+
+            // Yıl sonu tahminini anlık olarak güncelle
+            updateYearEndPrediction(newSaved, data.deduction_percentage);
+
+            // 4) Transfer tablosunu güncelle (eğer yatırım aktarımı olduysa)
+            if (data.transferred_to_investment > 0) {
+                const tbody = document.getElementById('transfer-list');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="py-4"><div class="flex items-center gap-3"><div class="w-1.5 h-8 bg-primary rounded-full"></div><div><div class="font-bold">Yatırım Fonu</div><div class="text-[10px] text-gray-400">Otomatik Aktarım</div></div></div></td>
+                    <td class="py-4 font-bold">${data.transferred_to_investment.toFixed(2)} TL</td>
+                    <td class="py-4 text-gray-400">${new Date(data.timestamp).toLocaleDateString('tr-TR')}</td>
+                    <td class="py-4 text-right"><span class="bg-primary/10 text-primary px-3 py-1 rounded-lg font-bold text-[10px]">TAMAMLANDI</span></td>
+                `;
+                tbody.prepend(row);
+                showToast(`🚀 ${data.transferred_to_investment.toFixed(2)} TL yatırım fonuna aktarıldı!`);
+            } else {
+                showToast(`💳 ${cleanDescription(data.description)}: +${data.deduction_amount.toFixed(2)} TL birikti`);
+            }
+
+            // 5) Bildirim paneline ekle
+            addNotification(`Yeni harcama: ${cleanDescription(data.description)}`, `${data.amount.toFixed(2)} TL harcandı, ${data.deduction_amount.toFixed(2)} TL biriktirildi.`);
+        }
+
+        function addNotification(title, body) {
+            const list = document.getElementById('notif-list');
+            const emptyNote = list.querySelector('.text-center');
+            if (emptyNote) emptyNote.remove();
+            const item = document.createElement('div');
+            item.className = 'flex gap-3 px-5 py-4 hover:bg-gray-50 border-b border-gray-50';
+            item.innerHTML = `
+                <div class="w-9 h-9 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-sm">savings</span>
+                </div>
+                <div>
+                    <div class="text-sm font-semibold text-gray-900">${title}</div>
+                    <div class="text-xs text-gray-400 mt-0.5">${body}</div>
+                    <div class="text-[10px] text-gray-300 mt-1">Az önce</div>
+                </div>`;
+            list.prepend(item);
+            const dot = document.querySelector('#notif-btn .bg-red-500');
+            if (dot) dot.classList.remove('hidden');
+        }
+
+        async function apiFetch(url, options = {}) {
+            options.headers = { ...options.headers, "Authorization": `Bearer ${TOKEN}` };
+            const resp = await fetch(url, options);
+            if (resp.status === 401) logout();
+            return resp.json();
+        }
+
+        async function fetchSummary() {
+            const data = await apiFetch("/api/summary");
+            if (data.user) {
+                document.getElementById("user-name-display").innerText = data.user.full_name;
+                document.getElementById("monthly-saved-display").innerText = `+${data.this_month.total_saved.toLocaleString('tr-TR')} TL (Bu ay)`;
+                
+                // Yıl sonu tahminini hesapla
+                updateYearEndPrediction(data.this_month.total_saved, data.user.savings_percentage);
+            }
+        }
+
+        let PREV_RATES = {}; // Fiyat değişimlerini yeşil/kırmızı flash ile göstermek için
+        async function fetchMarket() {
+            const data = await apiFetch("/api/market");
+            const container = document.getElementById("market-cards");
+            
+            container.innerHTML = data.rates.map(r => {
+                let visual = "";
+                if (r.code === "USD") visual = `<div class="flex items-end gap-1 h-8 mt-4"><div class="w-full bg-primary/20 h-[40%]"></div><div class="w-full bg-primary/40 h-[60%]"></div><div class="w-full bg-primary/60 h-[80%]"></div><div class="w-full bg-primary h-[100%]"></div></div>`;
+                else if (r.code === "EUR") visual = `<div class="h-8 mt-4"><svg class="w-full h-full text-red-400" preserveAspectRatio="none" viewBox="0 0 100 20"><path d="M0,15 L20,10 L40,18 L60,8 L80,12 L100,16" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>`;
+                else if (r.code === "XAU") visual = `<div class="mt-4"><div class="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-primary" style="width: 75%"></div></div><div class="text-[10px] text-primary font-bold mt-1">+1.25%</div></div>`;
+                else visual = `<div class="text-[10px] text-primary font-bold mt-4 flex items-center gap-1"><span class="material-symbols-outlined text-xs">rocket_launch</span> Bugünün En Yükseği</div>`;
+                
+                // Önceki fiyata göre artış/azalış tespiti (yeşil/kırmızı dalgalanma efekti)
+                const prevVal = PREV_RATES[r.code];
+                let flashClass = "border-outline-variant";
+                if (prevVal !== undefined) {
+                    if (r.selling > prevVal) {
+                        flashClass = "border-primary bg-primary/5 transition-all duration-300";
+                    } else if (r.selling < prevVal) {
+                        flashClass = "border-red-400 bg-red-50/30 transition-all duration-300";
+                    }
+                }
+                PREV_RATES[r.code] = r.selling;
+
+                return `<div class="bg-white p-6 rounded-3xl border ${flashClass} shadow-sm transition-all duration-500">
+                    <div class="flex justify-between items-start">
+                        <div><div class="text-xs text-gray-400 font-bold">${r.code} / TRY</div><div class="text-2xl font-black mt-1">${r.selling}</div></div>
+                        <div class="text-[10px] font-bold ${r.change >= 0 ? 'text-primary bg-primary/10' : 'text-red-500 bg-red-50'} px-2 py-0.5 rounded-full">${r.change}%</div>
+                    </div>
+                    ${visual}
+                </div>`;
+            }).join('');
+
+            // Eğer detaylı modal açıksa oradaki listeyi de gerçek zamanlı güncelle
+            const modalList = document.getElementById("modal-market-list");
+            const modalEl = document.getElementById("modal-all-markets");
+            if (modalList && modalEl && !modalEl.classList.contains("hidden")) {
+                renderAllMarketsList(data.rates);
+            }
+        }
+
+        async function openAllMarketsModal() {
+            const data = await apiFetch("/api/market");
+            renderAllMarketsList(data.rates);
+            openModal('modal-all-markets');
+        }
+
+        function renderAllMarketsList(rates) {
+            const container = document.getElementById("modal-market-list");
+            container.innerHTML = rates.map(r => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:border-primary/20 transition-all duration-300">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">${r.code}</div>
+                        <div>
+                            <div class="font-bold text-sm text-gray-800">${r.name || r.code}</div>
+                            <div class="text-xs text-gray-400">${r.code} / TRY</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-black text-sm text-gray-900">${r.selling} TL</div>
+                        <div class="text-[10px] font-bold ${r.change >= 0 ? 'text-primary' : 'text-red-500'} mt-0.5">${r.change >= 0 ? '+' : ''}${r.change}%</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function fetchSavings() {
+            const data = await apiFetch("/api/savings");
+            document.getElementById("total-savings-display").innerText = `${data.total_savings.toLocaleString('tr-TR')} TL`;
+            document.getElementById("target-display").innerText = `Hedef: ${data.savings_threshold.toLocaleString('tr-TR')} TL`;
+            const threshold = data.savings_threshold || 100;
+            const poolValue = data.total_savings % threshold;
+            document.getElementById("pool-display").innerText = `${poolValue.toFixed(2)} / ${threshold} TL`;
+            document.getElementById("pool-bar").style.width = `${Math.min((poolValue / threshold) * 100, 100)}%`;
+            
+            // Portföy değerini ve kar/zarar durumunu güncelle
+            currentTotalSavings = data.total_savings;
+            updatePortfolio(true);
+        }
+
+        async function fetchTransactions() {
+            const data = await apiFetch("/api/transactions");
+            const container = document.getElementById("transaction-list");
+            if (!data.transactions || data.transactions.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-outline-variant text-center text-gray-400">
+                    <span class="material-symbols-outlined text-4xl block mb-3 text-gray-300">receipt_long</span>
+                    <div class="font-semibold">Henüz işlem yok</div>
+                    <div class="text-xs mt-1">Harcamalarınız burada görünecek.</div>
+                </div>`;
+                return;
+            }
+            container.innerHTML = data.transactions.map(t => `
+                <div class="bg-white p-4 rounded-2xl border border-outline-variant shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined text-gray-400">receipt_long</span></div>
+                        <div class="flex-1"><div class="text-sm font-bold">${cleanDescription(t.description)}</div><div class="text-[10px] text-gray-400">${new Date(t.timestamp || Date.now()).toLocaleDateString('tr-TR')}</div></div>
+                        <div class="text-right font-black">-${t.amount} TL</div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t flex justify-between items-center text-[10px] font-bold text-primary">
+                        <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">add_circle</span> Otonom Birikim</div>
+                        <div>+${t.deduction_amount} TL</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        async function fetchTransfers() {
+            const data = await apiFetch("/api/transfers");
+            currentTotalInvested = data.total_invested || 0;
+            updatePortfolio(true);
+
+            const container = document.getElementById("transfer-list");
+            container.innerHTML = data.transfers.map(t => `
+                <tr>
+                    <td class="py-4"><div class="flex items-center gap-3"><div class="w-1.5 h-8 bg-primary rounded-full"></div><div><div class="font-bold">Yatırım Fonu</div><div class="text-[10px] text-gray-400">Emtia</div></div></div></td>
+                    <td class="py-4 font-bold">${t.amount} TL</td>
+                    <td class="py-4 text-gray-400">${new Date(t.timestamp).toLocaleDateString('tr-TR')}</td>
+                    <td class="py-4 text-right"><span class="bg-primary/10 text-primary px-3 py-1 rounded-lg font-bold text-[10px]">TAMAMLANDI</span></td>
+                </tr>`).join('');
+        }
+
+        function toggleChat() {
+            const win = document.getElementById("chat-window");
+            win.classList.toggle("hidden");
+            if (!win.classList.contains("hidden")) {
+                document.getElementById("chat-input").focus();
+            }
+        }
+        async function sendMessage() {
+            const input = document.getElementById("chat-input");
+            const msg = input.value.trim();
+            if (!msg) return;
+            const container = document.getElementById("chat-messages");
+            container.innerHTML += `<div class="bg-primary/10 p-3 rounded-2xl text-sm text-right ml-12 mb-4">${msg}</div>`;
+            input.value = "";
+            container.scrollTop = container.scrollHeight;
+            // Typing indicator
+            const typingId = 'typing-' + Date.now();
+            container.innerHTML += `<div id="${typingId}" class="bg-white p-3 rounded-2xl border text-sm mr-12 mb-4 text-gray-400 italic">Yanıt yazılıyor...</div>`;
+            container.scrollTop = container.scrollHeight;
+            try {
+                const data = await apiFetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) });
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                const reply = (data && data.response) ? data.response : (data && data.detail) ? data.detail : 'Yanıt alınamadı.';
+                container.innerHTML += `<div class="bg-white p-3 rounded-2xl border text-sm mr-12 mb-4 whitespace-pre-wrap break-words">${reply}</div>`;
+            } catch(e) {
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.outerHTML = `<div class="bg-red-50 p-3 rounded-2xl border border-red-100 text-sm mr-12 mb-4 text-red-400">Bağlantı hatası. Lütfen tekrar deneyin.</div>`;
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ===== NOTIFICATIONS =====
+        function toggleNotifications() {
+            const panel = document.getElementById('notif-panel');
+            panel.classList.toggle('hidden');
+            // Remove red dot when opened
+            const dot = document.querySelector('#notif-btn .bg-red-500');
+            if (dot) dot.classList.add('hidden');
+        }
+        function clearNotifications() {
+            document.getElementById('notif-list').innerHTML = `
+                <div class="px-5 py-8 text-center text-gray-400 text-sm">
+                    <span class="material-symbols-outlined text-3xl block mb-2">notifications_off</span>
+                    Hiç bildirim yok
+                </div>`;
+            document.getElementById('notif-panel').classList.add('hidden');
+        }
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('notif-btn');
+            const panel = document.getElementById('notif-panel');
+            if (btn && panel && !btn.contains(e.target) && !panel.contains(e.target)) {
+                panel.classList.add('hidden');
+            }
+        });
+
+        // ===== SEARCH (all sections) =====
+        function dashboardSearch(val) {
+            const v = val.toLowerCase().trim();
+            let txVisibleCount = 0;
+            document.querySelectorAll('#transaction-list > div').forEach(el => {
+                if (el.id === 'tx-search-empty') return;
+                const matches = !v || el.innerText.toLowerCase().includes(v);
+                el.style.display = matches ? '' : 'none';
+                if (matches) txVisibleCount++;
+            });
+
+            // Handle no search result for transactions
+            let emptyPlaceholder = document.getElementById('tx-search-empty');
+            if (txVisibleCount === 0 && v !== '') {
+                if (!emptyPlaceholder) {
+                    const list = document.getElementById('transaction-list');
+                    if (list) {
+                        list.insertAdjacentHTML('beforeend', `
+                            <div id="tx-search-empty" class="bg-white p-8 rounded-2xl border border-outline-variant text-center text-gray-400">
+                                <span class="material-symbols-outlined text-4xl block mb-2 text-gray-300">search_off</span>
+                                <div class="font-semibold">Sonuç bulunamadı</div>
+                                <div class="text-xs mt-1">"${val}" ile eşleşen bir harcama veya işlem bulunamadı.</div>
+                            </div>
+                        `);
+                    }
+                } else {
+                    emptyPlaceholder.style.display = '';
+                    emptyPlaceholder.querySelector('.text-xs').innerText = `"${val}" ile eşleşen bir harcama veya işlem bulunamadı.`;
+                }
+            } else {
+                if (emptyPlaceholder) emptyPlaceholder.style.display = 'none';
+            }
+
+            document.querySelectorAll('#market-cards > div').forEach(el => {
+                el.style.display = (!v || el.innerText.toLowerCase().includes(v)) ? '' : 'none';
+            });
+            document.querySelectorAll('#transfer-list > tr').forEach(el => {
+                el.style.display = (!v || el.innerText.toLowerCase().includes(v)) ? '' : 'none';
+            });
+        }
+
+        // ===== ACTIVE NAV HIGHLIGHT =====
+        function updateActiveNav() {
+            const sections = [
+                { id: 'market-section', nav: 'nav-piyasalar' },
+                { id: 'savings-section', nav: 'nav-birikim' },
+                { id: 'portfolio-section', nav: 'nav-varliklar' },
+                { id: 'history-section', nav: 'nav-gecmis' },
+            ];
+            const scrollY = window.scrollY + 120;
+            let active = 'nav-piyasalar';
+            sections.forEach(s => {
+                const el = document.getElementById(s.id);
+                if (el && el.offsetTop <= scrollY) active = s.nav;
+            });
+            ['nav-piyasalar','nav-varliklar','nav-birikim','nav-gecmis'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === active) {
+                    el.classList.add('text-primary','font-semibold','border-b-2','border-primary','pb-1');
+                    el.classList.remove('text-on-surface-variant');
+                } else {
+                    el.classList.remove('text-primary','font-semibold','border-b-2','border-primary','pb-1');
+                    el.classList.add('text-on-surface-variant');
+                }
+            });
+        }
+        window.addEventListener('scroll', updateActiveNav);
+        function openModal(id) {
+            closeAllModals();
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'modal-withdraw') {
+                const bal = document.getElementById('total-savings-display').innerText;
+                document.getElementById('modal-savings-balance').innerText = bal;
+            }
+            if (id === 'modal-settings') loadSettingsData();
+            if (id === 'modal-all-transfers') loadAllTransfers();
+            if (id === 'modal-profile-info') loadProfileData();
+            if (id === 'modal-settings') loadSettingsData();
+        }
+        function closeAllModals() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+            ['modal-withdraw','modal-settings','modal-portfolio','modal-filter','modal-all-transfers','modal-profile-info','modal-all-markets'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            closeLegalModal();
+        }
+
+        // ===== LEGAL AGREEMENTS GATED MODAL FLOW =====
+        let legalStep = 1;
+        const legalDocs = {
+            1: {
+                title: "Kullanıcı Sözleşmesi (1/2)",
+                text: `<p class="font-bold mb-2">1. TARAFLAR VE KONU</p>
+<p class="mb-4">İşbu Kullanıcı Sözleşmesi ("Sözleşme"), SoloFlow Finansal Teknolojiler A.Ş. ("SoloFlow") ile SoloFlow mobil ve web uygulamalarına üye olan kullanıcı ("Kullanıcı") arasında, uygulamanın kullanım şartlarını, tarafların hak ve yükümlülüklerini belirlemek amacıyla akdedilmiştir.</p>
+<p class="font-bold mb-2">2. HİZMETİN KAPSAMI</p>
+<p class="mb-4">SoloFlow, kullanıcıların banka hesap hareketleri üzerinden kendi belirledikleri tasarruf yüzdelerini hesaplayan ve bu birikimleri sanal bir havuzda biriktirerek, önceden tanımlanmış eşik tutara ulaşıldığında kullanıcının belirlediği yatırım hesaplarına veya fonlarına aktarımını sağlayan otonom bir finansal yönetim aracıdır. Sistem üzerinde gerçekleşen tüm işlemler simülatif olup, gerçek bankacılık API entegrasyonu ve API anahtarları kullanıcı kontrolünde çalışır.</p>
+<p class="font-bold mb-2">3. KULLANICININ HAK VE YÜKÜMLÜLÜKLERİ</p>
+<p class="mb-4">Kullanıcı, SoloFlow hizmetlerinden faydalanırken beyan ettiği tüm bilgilerin (T.C. Kimlik No, İletişim Bilgileri, IBAN vb.) doğru olduğunu, yanlış bilgi verilmesi durumunda doğabilecek hukuki ve mali sorumluluğun kendisine ait olduğunu kabul eder. Kullanıcı, şifre ve hesap güvenliğinden bizzat sorumludur.</p>
+<p class="font-bold mb-2">4. FİKRİ MÜLKİYET HAKLARI</p>
+<p class="mb-4">SoloFlow markası, logosu, web sitesi tasarımı, kullanılan yapay zeka entegrasyon modülleri ve tüm yazılım kaynak kodları SoloFlow Finansal Teknolojiler A.Ş.'ye ait olup, telif hakkı koruması altındadır. Yazılı izin olmaksızın kopyalanamaz, çoğaltılamaz.</p>
+<p class="font-bold mb-2">5. SORUMLULUK SINIRLANDIRILMASI</p>
+<p class="mb-4">SoloFlow Yapay Zeka Yatırım Analisti tarafından sunulan tüm portföy önerileri, fon analizleri ve varlık dağılım stratejileri eğitim ve simülasyon amaçlıdır. Kesinlikle yatırım danışmanlığı kapsamında olmayıp, bu tavsiyeler doğrultusunda yapılan işlemlerden doğabilecek getiri veya kayıplardan SoloFlow sorumlu tutulamaz.</p>`
+            },
+            2: {
+                title: "KVKK Aydınlatma Metni (2/2)",
+                text: `<p class="font-bold mb-2">1. VERİ SORUMLUSU</p>
+<p class="mb-4">6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla SoloFlow Finansal Teknolojiler A.Ş. tarafından aşağıda açıklanan kapsamda işlenecektir.</p>
+<p class="font-bold mb-2">2. İŞLENEN KİŞİSEL VERİLERİNİZ</p>
+<p class="mb-4">SoloFlow platformuna üye olurken ve platformu kullanırken işlenen verileriniz; Ad Soyad, T.C. Kimlik Numarası, Doğum Tarihi, E-posta Adresi, Telefon Numarası, Hedef Yatırım IBAN Numarası, Hesap Hareketleri ve İşlem Geçmişidir.</p>
+<p class="font-bold mb-2">3. KİŞİSEL VERİLERİN İŞLENME AMAÇLARI</p>
+<p class="mb-4">Kişisel verileriniz; otonom finansal analizlerin yapılması, Gemini API entegrasyonu ile size özel yatırım analizlerinin ve harcama tavsiyelerinin oluşturulması, kullanıcı kimliğinin doğrulanması (KYC), yasal yükümlülüklerin yerine getirilmesi ve platformun teknik güvenliğinin sağlanması amacıyla işlenir.</p>
+<p class="font-bold mb-2">4. VERİLERİN AKTARILMASI VE SAKLANMASI</p>
+<p class="mb-4">Kişisel verileriniz, hizmet kalitesinin artırılması amacıyla yapay zeka motoru sağlayıcıları (Gemini API) ile şifrelenmiş ve anonimleştirilmiş şekilde paylaşılabilir. Verileriniz, yasal saklama süreleri boyunca güvenli sunucularda depolanır.</p>
+<p class="font-bold mb-2">5. VERİ SAHİBİNİN HAKLARI (Madde 11)</p>
+<p class="mb-4">KVKK 11. maddesi uyarınca veri sahibi olarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme ve silinmesini talep etme hakkına sahipsiniz.</p>`
+            }
+        };
+
+        function openLegalModal() {
+            legalStep = 1;
+            document.getElementById('modal-legal').classList.remove('hidden');
+            document.getElementById('modal-legal').classList.add('flex');
+            loadLegalDocument();
+        }
+
+        function closeLegalModal() {
+            document.getElementById('modal-legal').classList.add('hidden');
+            document.getElementById('modal-legal').classList.remove('flex');
+        }
+
+        function loadLegalDocument() {
+            const doc = legalDocs[legalStep];
+            document.getElementById('legal-title').innerText = doc.title;
+            const box = document.getElementById('legal-scroll-box');
+            box.innerHTML = doc.text;
+            box.scrollTop = 0;
+            
+            const btn = document.getElementById('legal-approve-btn');
+            btn.disabled = true;
+            btn.className = "w-full py-3.5 rounded-xl font-bold bg-gray-100 text-gray-400 cursor-not-allowed transition-all";
+            btn.innerText = "Lütfen metnin sonuna kadar kaydırın";
+            
+            box.onscroll = function() {
+                if (box.scrollHeight - box.scrollTop <= box.clientHeight + 15) {
+                    btn.disabled = false;
+                    btn.className = "w-full py-3.5 rounded-xl font-bold bg-[#046c4e] text-white hover:bg-[#03543c] cursor-pointer transition-all";
+                    btn.innerText = legalStep === 1 ? "Okudum, Onaylıyorum ve Devam Et" : "Okudum, Onaylıyorum ve Kapat";
+                }
+            };
+        }
+
+        function handleLegalApprove() {
+            if (legalStep === 1) {
+                legalStep = 2;
+                loadLegalDocument();
+            } else {
+                document.getElementById('reg-kvkk').checked = true;
+                closeLegalModal();
+                showToast("Sözleşmeler başarıyla onaylandı!");
+            }
+        }
+
+        function handleCheckboxClick(e) {
+            if (e.target.checked) {
+                e.preventDefault();
+                e.target.checked = false;
+                openLegalModal();
+            }
+        }
+
+        // ===== SETTINGS SAVE =====
+        async function loadSettingsData() {
+            try {
+                const data = await apiFetch("/api/savings");
+                if (data) {
+                    document.getElementById('settings-percentage').value = data.savings_percentage_rate;
+                    document.getElementById('pct-display').innerText = `${data.savings_percentage_rate}%`;
+                    document.getElementById('settings-threshold').value = data.savings_threshold;
+                }
+            } catch (err) {
+                console.error("Settings load error:", err);
+            }
+        }
+
+        async function saveSettings() {
+            const pct = parseFloat(document.getElementById('settings-percentage').value);
+            const threshold = parseFloat(document.getElementById('settings-threshold').value);
+
+            if (isNaN(threshold) || threshold <= 0) {
+                showToast('Lütfen geçerli bir aktarım eşiği giriniz.');
+                return;
+            }
+            const resp = await apiFetch('/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ savings_percentage: pct, savings_threshold: threshold })
+            });
+            showToast('Ayarlar başarıyla kaydedildi!');
+            closeAllModals();
+            fetchSavings();
+            fetchSummary();
+        }
+
+        // ===== PROFILE DATA =====
+        async function loadProfileData() {
+            const data = await apiFetch("/api/profile");
+            if (data) {
+                document.getElementById("profile-full-name").innerText = `${data.first_name} ${data.last_name}`;
+                document.getElementById("profile-username").innerText = `@${data.username}`;
+                document.getElementById("profile-tc").value = data.tc_no;
+                document.getElementById("profile-birth").value = data.birth_date;
+                document.getElementById("profile-email").value = data.email || '';
+                document.getElementById("profile-phone").value = data.phone_number || '';
+                document.getElementById("profile-iban").value = data.target_investment_iban || '';
+            }
+        }
+        async function saveProfile() {
+            const email = document.getElementById("profile-email").value.trim();
+            const phone = document.getElementById("profile-phone").value.trim();
+            const iban = document.getElementById("profile-iban").value.trim();
+            
+            const data = await apiFetch("/api/profile", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, phone_number: phone, target_investment_iban: iban })
+            });
+            if (data.status === "success") {
+                showToast("Profil bilgileriniz başarıyla güncellendi!");
+                closeAllModals();
+                fetchSummary();
+            } else if (data.detail) {
+                showToast(`Hata: ${data.detail}`);
+            } else {
+                showToast("Bir hata oluştu.");
+            }
+        }
+
+        // ===== TOAST =====
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.opacity = '1';
+            setTimeout(() => { t.style.opacity = '0'; }, 3000);
+        }
+
+        // ===== SCROLL NAV =====
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Duplicate dashboardSearch removed to prevent function override conflict
+
+        // ===== DOWNLOAD CSV =====
+        async function downloadTransfers() {
+            try {
+                const data = await apiFetch('/api/transfers?limit=1000');
+                if (!data || !data.transfers) {
+                    showToast('İndirilecek veri bulunamadı.');
+                    return;
+                }
+                const rows = [
+                    ['İşlem ID', 'Miktar (TL)', 'Tarih', 'Varlık Tipi', 'Durum'],
+                    ...data.transfers.map(t => [
+                        t.id, 
+                        t.amount.toFixed(2), 
+                        new Date(t.timestamp).toLocaleDateString('tr-TR'), 
+                        'Yatırım Fonu (Emtia)', 
+                        'Tamamlandı'
+                    ])
+                ];
+                // Semicolon (;) is standard for Turkish Excel & Google Sheets to split columns properly
+                const csvContent = "\uFEFF" + rows.map(r => r.join(';')).join('\n');
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'soloflow_yatirim_gecmisi.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast('Yatırım geçmişi başarıyla indirildi!');
+            } catch (err) {
+                console.error(err);
+                showToast('Dosya indirilirken bir hata oluştu.');
+            }
+        }
+
+        // ===== ALL TRANSFERS MODAL =====
+        async function loadAllTransfers() {
+            const data = await apiFetch('/api/transfers?limit=100');
+            const tbody = document.getElementById('all-transfer-list');
+            tbody.innerHTML = data.transfers.map(t => `
+                <tr>
+                    <td class="py-3"><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-[#046c4e]"></div>Yatırım Fonu</div></td>
+                    <td class="py-3 font-bold">${t.amount} TL</td>
+                    <td class="py-3 text-gray-400">${new Date(t.timestamp).toLocaleDateString('tr-TR')}</td>
+                    <td class="py-3 text-right"><span class="bg-[#e6f4f1] text-[#046c4e] px-3 py-1 rounded-lg font-bold text-xs">TAMAMLANDI</span></td>
+                </tr>`).join('');
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>

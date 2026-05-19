@@ -1,0 +1,30 @@
+# Web Çerçevesi
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+
+# Veritabanı (ORM)
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+
+# Çevresel Değişkenler
+python-dotenv==1.0.1
+
+# Arka Plan ve Kuyruk (Opsiyonel/Sonraki Aşama İçin)
+celery==5.3.6
+redis==5.0.1
+
+# Yetkilendirme (Auth)
+passlib==1.7.4
+bcrypt==3.2.2
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.9
+
+# Yapay Zeka (Gemini API)
+google-genai>=0.3.0
+
+# Dış API İstekleri (Piyasa Verileri)
+httpx>=0.27.0
+
+# Chatbot - Piyasa Verisi ve Analiz (Nazlı)
+yfinance>=0.2.54
+pandas==2.2.0
