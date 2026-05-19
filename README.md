@@ -21,7 +21,7 @@ SoloFlow, geleneksel gelir-gider takibi yapamayan veya bütçe disiplini sağlam
 ---
 
 ## Demo Videosu
-[Projenin demo videosunu izlemek için tıklayınız (Link yakında eklenecektir)](#)
+[![SoloFlow Proje Sunumu](https://img.youtube.com/vi/mN8WqZmVOOc/0.jpg)](https://youtu.be/mN8WqZmVOOc)
 
 ---
 
