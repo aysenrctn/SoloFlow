@@ -356,7 +356,6 @@ class SettingsUpdate(BaseModel):
     savings_percentage: float
     savings_threshold: Optional[float] = None
 
-
 class TransactionRequest(BaseModel):
     description: str
     amount: float
@@ -445,7 +444,6 @@ def update_settings(
         "new_percentage": current_user.savings_percentage,
         "new_threshold": current_user.savings_threshold,
     }
-
 
 @app.get("/api/savings", summary="Birikim Durumu", tags=["Birikim"])
 def get_savings(current_user: models.User = Depends(auth.get_current_user)):

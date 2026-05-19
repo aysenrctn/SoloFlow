@@ -55,7 +55,6 @@
             <p id="login-error" class="text-error text-center text-sm hidden"></p>
         </div>
     </div>
-
     <!-- Landing Page -->
     <div id="landing-page" class="min-h-screen bg-[#f8fafc] flex flex-col hidden">
         <!-- Landing Navbar -->
@@ -1690,13 +1689,14 @@
                 const bal = document.getElementById('total-savings-display').innerText;
                 document.getElementById('modal-savings-balance').innerText = bal;
             }
+            if (id === 'modal-settings') loadSettingsData();
             if (id === 'modal-all-transfers') loadAllTransfers();
             if (id === 'modal-profile-info') loadProfileData();
             if (id === 'modal-settings') loadSettingsData();
         }
         function closeAllModals() {
             document.getElementById('modal-backdrop').classList.add('hidden');
-            ['modal-withdraw','modal-settings','modal-portfolio','modal-filter','modal-all-transfers','modal-profile-info'].forEach(id => {
+            ['modal-withdraw','modal-settings','modal-portfolio','modal-filter','modal-all-transfers','modal-profile-info','modal-all-markets'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
@@ -1808,7 +1808,6 @@
                 showToast('Lütfen geçerli bir aktarım eşiği giriniz.');
                 return;
             }
-
             const resp = await apiFetch('/api/settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
