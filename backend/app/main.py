@@ -429,7 +429,7 @@ def update_settings(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
-    if settings.savings_percentage < 0 or settings.savings_percentage > 100:
+    if settings.savings_percentage < 0 or settings.savings_percentage > 5:
         raise HTTPException(status_code=400, detail="Geçersiz yüzde")
     current_user.savings_percentage = settings.savings_percentage
     
