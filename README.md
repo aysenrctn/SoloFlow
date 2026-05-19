@@ -59,6 +59,29 @@ SoloFlow, geleneksel gelir-gider takibi yapamayan veya bütçe disiplini sağlam
 *   **Docker & Docker Compose:** Tüm sistem bileşenlerinin (Postgres, Redis, Celery, Backend) izole ve taşınabilir şekilde tek bir komutla ayağa kaldırılmasını sağlar.
 *   **Redis & Celery:** Uzun süren yapay zeka analizlerini ve arka plan simülasyon işlemlerini kuyruğa alarak ana API sunucusunu bloke etmeden arka planda asenkron işlemek amacıyla kullanılmıştır.
 
+### Klasör Yapısı
+```text
+soloflow/
+├── backend/                       # Tüm uygulama kaynak kodları
+│   ├── app/                       # FastAPI Backend mantığı
+│   │   ├── auth.py                # JWT ve kullanıcı yetkilendirme işlemleri
+│   │   ├── celery_worker.py       # Asenkron arka plan kuyruğu (Celery)
+│   │   ├── chat_service.py        # Gemini AI asistan servis entegrasyonu
+│   │   ├── database.py            # PostgreSQL bağlantı ayarları
+│   │   ├── decision_engine.py     # Otonom yatırım kararı veren yapay zeka motoru
+│   │   ├── main.py                # FastAPI ana sunucu, websocket ve simülatör
+│   │   └── models.py              # Veritabanı tabloları (SQLAlchemy)
+│   ├── data/                      # Projede kullanılan veri setleri ve CSV dosyaları
+│   ├── static/                    # Frontend dosyaları
+│   │   └── index.html             # HTML/JS tabanlı responsive dashboard arayüzü
+│   ├── Dockerfile                 # Backend'in Docker paketleme talimatları
+│   └── requirements.txt           # Python kütüphane bağımlılıkları
+├── .env.example                   # Jüri için çevre değişkenleri şablonu
+├── .gitignore                     # Git yoksayma listesi
+├── docker-compose.yml             # Çoklu konteyner orkestrasyon dosyası
+└── README.md                      # Proje sunum ve dökümantasyon dosyası
+```
+
 ---
 
 ## Gelecek Vizyonu
